@@ -1,0 +1,2 @@
+#include? "Pods/Target Support Files/Pods-NoteLearn/Pods-NoteLearn.release.xcconfig"
+#include "ephemeral/Flutter-Generated.xcconfig"

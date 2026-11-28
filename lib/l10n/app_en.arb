@@ -1,0 +1,243 @@
+{
+  "@@locale": "en",
+  "playOnDevice": "Play the note on {name}.",
+  "@playOnDevice": {
+    "description": "Localized interface message with dynamic values.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noPlayableNotes": "No playable notes in this range. Change the clef, staff range or calibration in Settings.",
+  "midiConnectionFailed": "Could not connect MIDI. The on-screen keyboard is available.",
+  "staffHint": "Read the note and play it on MIDI or the on-screen keyboard.",
+  "revealHint": "Show note",
+  "hideHint": "Hide note",
+  "refresh": "Refresh",
+  "appearance": "Appearance",
+  "sound": "Piano sound",
+  "validationAnyOctave": "Any octave",
+  "validationExact": "Exact",
+  "validationKeyRange": "Key range",
+  "validationAnyOctaveHint": "The correct key is accepted in any octave.",
+  "validationExactHint": "The note and written octave must match.",
+  "validationKeyRangeHint": "Notes are generated only inside the playable range.",
+  "pressLowestKey": "Press the leftmost key.",
+  "pressHighestKey": "Now press the rightmost key.",
+  "connectMidiToCalibrate": "Connect MIDI to calibrate.",
+  "immediately": "Immediately",
+  "delaySeconds": "{value} sec",
+  "@delaySeconds": {
+    "description": "Delay in seconds; value is already formatted for the current locale.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "clef": "Clef",
+  "key": "Key",
+  "onScreenKeyboard": "On-screen keyboard",
+  "midiInputFallback": "MIDI input",
+  "clefTreble": "Treble",
+  "clefBass": "Bass",
+  "clefAlto": "Alto",
+  "clefTenor": "Tenor",
+  "clefTrebleDescription": "G clef",
+  "clefBassDescription": "F clef",
+  "clefAltoDescription": "C clef on line 3",
+  "clefTenorDescription": "C clef on line 4",
+  "studio": "Studio",
+  "practice": "Practice",
+  "exercise": "Exercise",
+  "instrument": "Instrument",
+  "sightReading": "Sight reading",
+  "practiceHint": "Read a note. Play it. Find your own rhythm.",
+  "pressPianoKey": "Play a key on the piano",
+  "nextNoteAction": "Next note",
+  "useAnyOctave": "Use any octave",
+  "readyToPractice": "Ready to practice",
+  "midiConnected": "MIDI connected",
+  "connecting": "Connecting…",
+  "muteSound": "Mute sound",
+  "enableSound": "Enable sound",
+  "correctAnswer": "{note} · Correct",
+  "@correctAnswer": {
+    "description": "Localized interface message with dynamic values.",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "tryAgain": "Played {note}. Try again.",
+  "@tryAgain": {
+    "description": "Localized interface message with dynamic values.",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "majorKey": "{tonic} major",
+  "@majorKey": {
+    "description": "Major key name; tonic is a localized note name.",
+    "placeholders": {
+      "tonic": {
+        "type": "String"
+      }
+    }
+  },
+  "minorKey": "{tonic} minor",
+  "@minorKey": {
+    "description": "Relative minor key name; tonic is a localized note name.",
+    "placeholders": {
+      "tonic": {
+        "type": "String"
+      }
+    }
+  },
+  "selectedCount": "Selected {count} / {total}",
+  "@selectedCount": {
+    "description": "Localized interface message with dynamic values.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "yourExercise": "Your exercise",
+  "exerciseHint": "Choose one or more clefs and keys to practise.",
+  "readyExercises": "Ready-made exercises",
+  "readyExercisesHint": "Choose an exercise or customize your own below.",
+  "presetFirstNotes": "First five notes",
+  "presetFirstNotesHint": "Five notes in treble clef, no accidentals.",
+  "presetTreble": "Treble clef",
+  "presetTrebleHint": "All notes on the treble staff, no ledger lines.",
+  "presetBass": "Bass clef",
+  "presetBassHint": "All notes on the bass staff, no ledger lines.",
+  "startExercise": "Start exercise",
+  "noteProgression": "Next note",
+  "automaticAdvance": "Automatically",
+  "manualAdvance": "Manually",
+  "manualAdvanceHint": "The correct answer stays on screen until you press “Next note”.",
+  "manualAnswerReady": "Take your time. Press “Next note” when you are ready.",
+  "yourInstrument": "Your instrument",
+  "instrumentHint": "A practice space for a keyboard of any size.",
+  "yourAtmosphere": "Your atmosphere",
+  "atmosphereHint": "A calm backdrop. A clear note. A familiar instrument.",
+  "changesSaved": "Changes are saved automatically",
+  "continuePractice": "Continue practice",
+  "toPractice": "To practice",
+  "staffRange": "Staff range",
+  "noteNames": "Note names",
+  "autoAdvance": "Auto advance",
+  "combinationCount": "{count, plural, one{1 combination · Random order} other{{count} combinations · Random order}}",
+  "@combinationCount": {
+    "description": "Number of selected clef and key combinations, followed by the random-order hint.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ledgerLinesBelow": "Ledger lines below",
+  "ledgerLinesAbove": "Ledger lines above",
+  "notesRange": "Notes: {low} — {high}",
+  "@notesRange": {
+    "description": "Localized interface message with dynamic values.",
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "notationRussian": "Russian · До Ре Ми",
+  "notationEnglish": "English · C D E F G A B",
+  "notationGerman": "German · C D E F G A H",
+  "notationSolfege": "Solfège · Do Re Mi",
+  "notationNumeric": "Numeric · 1 2 3 4 5 6 7",
+  "livePreview": "LIVE PREVIEW",
+  "advanceDelayHint": "Pause after a correct answer. Zero advances immediately.",
+  "inputSource": "Input source",
+  "checkAnswer": "How to check your answer",
+  "instrumentProfile": "Instrument profile",
+  "keyboardRange": "Keyboard range",
+  "rangeNotSet": "Not set",
+  "cancel": "Cancel",
+  "calibrateAgain": "Calibrate again",
+  "setKeyboardRange": "Set keyboard range",
+  "clearRange": "Clear range",
+  "searching": "Searching…",
+  "inputSourceHint": "On-screen piano or MIDI keyboard",
+  "noMidiDevicesReady": "No MIDI devices found. The on-screen piano is ready to play.",
+  "selectMidiDeviceReady": "The on-screen piano is ready. Select a MIDI device to connect.",
+  "lowestKey": "Lowest key",
+  "highestKey": "Highest key",
+  "calibratedRangeHint": "Key range mode limits exercises to these keys.",
+  "calibrationHint": "Two key presses will define the full range of your keyboard.",
+  "themePaper": "Paper",
+  "themeNight": "Night",
+  "themeRose": "Dark Rose",
+  "themeGraphite": "Graphite",
+  "keyLabelsAll": "All",
+  "keyLabelsCOnly": "C only",
+  "keyLabelsHide": "Hide",
+  "tryAgainOctaveHigher": "Played {note} · Right note, play higher ↑",
+  "@tryAgainOctaveHigher": {
+    "description": "Feedback when the pitch class matches but the played octave is too low.",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "tryAgainOctaveLower": "Played {note} · Right note, play lower ↓",
+  "@tryAgainOctaveLower": {
+    "description": "Feedback when the pitch class matches but the played octave is too high.",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "tryAgainKeySignature": "Played {note} · Check the key signature.",
+  "@tryAgainKeySignature": {
+    "description": "Feedback when the staff letter matches but the key-signature accidental was missed.",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "midiMonitorIdle": "Waiting for MIDI note…",
+  "openExerciseSettings": "All exercise settings…",
+  "soundHint": "Play piano sounds as you press the keys.",
+  "noAccidentals": "No accidentals",
+  "restoreKeyboardZoom": "Restore keyboard zoom",
+  "fitAllKeys": "Fit all 88 keys",
+  "allKeys": "All 88 keys",
+  "fit88": "Fit 88",
+  "previousOctave": "Previous octave",
+  "nextOctave": "Next octave",
+  "showOctave": "Show octave {octave}",
+  "@showOctave": {
+    "description": "Localized interface message with dynamic values.",
+    "placeholders": {
+      "octave": {
+        "type": "int"
+      }
+    }
+  },
+  "fullKeyboardRange": "A0 — C8 · 88 keys",
+  "mouseOrTouch": "Mouse or touch",
+  "preferencesSaveFailed": "Your changes apply now, but could not be saved for the next launch.",
+  "retryAction": "Retry"
+}

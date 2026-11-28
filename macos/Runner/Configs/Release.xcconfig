@@ -1,0 +1,6 @@
+#include "../../Flutter/Flutter-Release.xcconfig"
+#include "Warnings.xcconfig"
+
+// Xcode 27.2's lipo -verify_arch rejects multi-arch arguments under Flutter 3.38.x.
+// Remove ARCHS = arm64 after upgrading Flutter SDK to 3.41+ if an Intel slice is needed.
+ARCHS = arm64
