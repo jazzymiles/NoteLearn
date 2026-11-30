@@ -10,17 +10,14 @@ void main() {
     ExercisePreset.firstNotes: (
       clef: ClefType.treble,
       notes: [64, 65, 67, 69, 71],
-      calibratedNotes: [67, 69],
     ),
     ExercisePreset.treble: (
       clef: ClefType.treble,
       notes: [64, 65, 67, 69, 71, 72, 74, 76, 77],
-      calibratedNotes: [72, 74, 76],
     ),
     ExercisePreset.bass: (
       clef: ClefType.bass,
       notes: [43, 45, 47, 48, 50, 52, 53, 55, 57],
-      calibratedNotes: [45, 47, 48],
     ),
   };
 
@@ -54,43 +51,6 @@ void main() {
         positions,
         unorderedEquals(List.generate(exercise.notes.length, (i) => i)),
       );
-      expect(settings.minStaffPosition, 0);
-      expect(settings.maxStaffPosition, exercise.notes.length - 1);
-    });
-
-    test('${preset.name} intersects the calibrated keyboard range', () {
-      final settings = QuizSettings.initial().withPreset(preset);
-      final random = Random(7);
-      final midiNotes = <int>{};
-      for (var index = 0; index < 100; index++) {
-        final note = generateRandomQuizNote(
-          settings,
-          random,
-          minMidiNote: exercise.calibratedNotes.first,
-          maxMidiNote: exercise.calibratedNotes.last,
-        )!;
-        midiNotes.add(note.pitch.midiNumber);
-      }
-      expect(midiNotes, unorderedEquals(exercise.calibratedNotes));
-      expect(
-        generateRandomQuizNote(
-          settings,
-          random,
-          minMidiNote: 21,
-          maxMidiNote: 30,
-        ),
-        isNull,
-      );
-      final accidentalMidi = preset == ExercisePreset.bass ? 44 : 66;
-      expect(
-        generateRandomQuizNote(
-          settings,
-          random,
-          minMidiNote: accidentalMidi,
-          maxMidiNote: accidentalMidi,
-        ),
-        isNull,
-      );
     });
 
     test(
@@ -100,18 +60,16 @@ void main() {
             .copyWith(
               clefs: [ClefType.alto, ClefType.tenor],
               keySignatures: [-3, 4],
-              lowerStaffRange: -3,
-              upperStaffRange: 3,
               notation: NotationSystem.german,
               advanceDelayMs: 1500,
               autoAdvance: false,
+              includeAccidentals: true,
             )
             .withPreset(preset);
         expect(settings.preset, preset);
         expect(settings.clefs, [exercise.clef]);
         expect(settings.keySignatures, [0]);
-        expect(settings.lowerStaffRange, 0);
-        expect(settings.upperStaffRange, 0);
+        expect(settings.includeAccidentals, isFalse);
         expect(settings.notation, NotationSystem.german);
         expect(settings.advanceDelayMs, 1500);
         expect(settings.autoAdvance, isFalse);
@@ -135,8 +93,6 @@ void main() {
         expect(actual.preset, preset);
         expect(actual.clefs, [exercise.clef]);
         expect(actual.keySignatures, [0]);
-        expect(actual.minStaffPosition, 0);
-        expect(actual.maxStaffPosition, exercise.notes.length - 1);
         expect(actual.notation, NotationSystem.english);
         expect(actual.advanceDelayMs, 500);
         expect(actual.autoAdvance, isFalse);
@@ -154,7 +110,6 @@ void main() {
         .copyWith(autoAdvance: false)
         .copyWith();
     expect(changed.preset, ExercisePreset.firstNotes);
-    expect(changed.maxStaffPosition, 4);
     expect(changed.notation, NotationSystem.solfege);
     expect(changed.advanceDelayMs, 0);
     expect(changed.autoAdvance, isFalse);
@@ -166,22 +121,17 @@ void main() {
     'clefs': (settings) => settings.copyWith(clefs: [ClefType.treble]),
     'key': (settings) => settings.copyWith(keySignature: 0),
     'keys': (settings) => settings.copyWith(keySignatures: [0]),
-    'lower range': (settings) => settings.copyWith(lowerStaffRange: 0),
-    'upper range': (settings) => settings.copyWith(upperStaffRange: 0),
+    'accidentals': (settings) => settings.copyWith(includeAccidentals: true),
+    'clearPreset': (settings) => settings.copyWith(clearPreset: true),
   };
   for (final entry in customEdits.entries) {
-    test(
-      'setting ${entry.key} explicitly returns to the full custom range',
-      () {
-        final settings = QuizSettings.initial().withPreset(
-          ExercisePreset.firstNotes,
-        );
-        final custom = entry.value(settings);
-        expect(custom.preset, isNull);
-        expect(custom.minStaffPosition, 0);
-        expect(custom.maxStaffPosition, 8);
-      },
-    );
+    test('setting ${entry.key} explicitly clears the preset', () {
+      final settings = QuizSettings.initial().withPreset(
+        ExercisePreset.firstNotes,
+      );
+      final custom = entry.value(settings);
+      expect(custom.preset, isNull);
+    });
   }
 
   test('saving a custom exercise removes the previous preset', () async {
@@ -195,28 +145,7 @@ void main() {
     final actual = await store.load();
     expect(actual.preset, isNull);
     expect(actual.clefs, [ClefType.tenor]);
-    expect(actual.maxStaffPosition, 8);
   });
-
-  test(
-    'legacy custom selections keep their range and automatic progression',
-    () async {
-      SharedPreferences.setMockInitialValues({
-        'quiz_settings.clefs': ['tenor', 'bass'],
-        'quiz_settings.keySignatures': ['-3', '2'],
-        'quiz_settings.ledgerLines': 3,
-        'quiz_settings.advanceDelayMs': 250,
-      });
-      final actual = await QuizSettingsStore().load();
-      expect(actual.preset, isNull);
-      expect(actual.autoAdvance, isTrue);
-      expect(actual.clefs, [ClefType.tenor, ClefType.bass]);
-      expect(actual.keySignatures, [-3, 2]);
-      expect(actual.minStaffPosition, -6);
-      expect(actual.maxStaffPosition, 14);
-      expect(actual.advanceDelayMs, 250);
-    },
-  );
 
   test(
     'unknown preset names do not override existing custom settings',
@@ -248,8 +177,7 @@ void main() {
     'multiple keys': {
       'quiz_settings.keySignatures': ['0', '1'],
     },
-    'lower range': {'quiz_settings.lowerStaffRange': -1},
-    'upper range': {'quiz_settings.upperStaffRange': 2},
+    'accidentals': {'quiz_settings.includeAccidentals': true},
   };
   for (final entry in stalePreferences.entries) {
     test(
@@ -259,8 +187,6 @@ void main() {
           'quiz_settings.preset': 'firstNotes',
           'quiz_settings.clefs': ['treble'],
           'quiz_settings.keySignatures': ['0'],
-          'quiz_settings.lowerStaffRange': 0,
-          'quiz_settings.upperStaffRange': 0,
           ...entry.value,
         };
         SharedPreferences.setMockInitialValues(values);
@@ -271,8 +197,6 @@ void main() {
         expect(actual.preset, isNull);
         expect(actual.clefs, custom.clefs);
         expect(actual.keySignatures, custom.keySignatures);
-        expect(actual.lowerStaffRange, custom.lowerStaffRange);
-        expect(actual.upperStaffRange, custom.upperStaffRange);
       },
     );
   }

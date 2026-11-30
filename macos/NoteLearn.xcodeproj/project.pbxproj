@@ -29,6 +29,8 @@
 		33CC11132044BFA00003C045 /* MainFlutterWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CC11122044BFA00003C045 /* MainFlutterWindow.swift */; };
 		426216D56EF8A5E2CBF68BDF /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6576A29B1F2A2905A74F01DF /* Pods_RunnerTests.framework */; };
 		A09212010000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A09212010000000000000002 /* PrivacyInfo.xcprivacy */; };
+		A09212020000000000000001 /* SoundFontPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A09212020000000000000002 /* SoundFontPlayer.swift */; };
+		A09212030000000000000001 /* MidiBridgePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A09212030000000000000002 /* MidiBridgePlugin.swift */; };
 		DBF7C2DBEEA71DC09A27C174 /* Pods_NoteLearn.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E9700563C85CA742506CCA96 /* Pods_NoteLearn.framework */; };
 /* End PBXBuildFile section */
 
@@ -89,6 +91,8 @@
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
 		9C397FBE3E0430BF425B8C9A /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/MainMenu.strings; sourceTree = "<group>"; };
 		A09212010000000000000002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = Runner/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		A09212020000000000000002 /* SoundFontPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundFontPlayer.swift; sourceTree = "<group>"; };
+		A09212030000000000000002 /* MidiBridgePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MidiBridgePlugin.swift; sourceTree = "<group>"; };
 		A46FBE899792CDC092F2B3D2 /* Pods-NoteLearn.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-NoteLearn.debug.xcconfig"; path = "Target Support Files/Pods-NoteLearn/Pods-NoteLearn.debug.xcconfig"; sourceTree = "<group>"; };
 		BE6482F368746E897B4FFE89 /* Pods-NoteLearn.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-NoteLearn.release.xcconfig"; path = "Target Support Files/Pods-NoteLearn/Pods-NoteLearn.release.xcconfig"; sourceTree = "<group>"; };
 		CF4F59C9FFBA6D3AB02CE311 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/MainMenu.strings; sourceTree = "<group>"; };
@@ -185,6 +189,8 @@
 			children = (
 				33CC10F02044A3C60003C045 /* AppDelegate.swift */,
 				33CC11122044BFA00003C045 /* MainFlutterWindow.swift */,
+				A09212020000000000000002 /* SoundFontPlayer.swift */,
+				A09212030000000000000002 /* MidiBridgePlugin.swift */,
 				33E51913231747F40026EE4D /* DebugProfile.entitlements */,
 				33E51914231749380026EE4D /* Release.entitlements */,
 				33CC11242044D66E0003C045 /* Resources */,
@@ -375,7 +381,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "echo \"$PRODUCT_NAME.app\" > \"$PROJECT_DIR\"/Flutter/ephemeral/.app_filename && \"$FLUTTER_ROOT\"/packages/flutter_tools/bin/macos_assemble.sh embed\n";
+			shellScript = "set -e\necho \"$PRODUCT_NAME.app\" > \"$PROJECT_DIR\"/Flutter/ephemeral/.app_filename\n\"$FLUTTER_ROOT\"/packages/flutter_tools/bin/macos_assemble.sh embed\n/bin/sh \"$SRCROOT/scripts/build_about_credits.sh\"\n";
 		};
 		33CC111E2044C6BF0003C045 /* ShellScript */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -452,6 +458,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				33CC11132044BFA00003C045 /* MainFlutterWindow.swift in Sources */,
+				A09212020000000000000001 /* SoundFontPlayer.swift in Sources */,
+				A09212030000000000000001 /* MidiBridgePlugin.swift in Sources */,
 				33CC10F12044A3C60003C045 /* AppDelegate.swift in Sources */,
 				335BBD1B22A9A15E00E9071D /* GeneratedPluginRegistrant.swift in Sources */,
 			);

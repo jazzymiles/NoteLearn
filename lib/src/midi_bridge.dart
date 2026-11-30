@@ -38,6 +38,17 @@ class MidiBridge {
     }
   }
 
+  Future<bool> selectAllSources() async {
+    try {
+      await _methodChannel.invokeMethod<void>('selectAllSources');
+      return true;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
   Future<bool> selectSource(int sourceId) async {
     try {
       await _methodChannel.invokeMethod<void>('selectSource', <String, dynamic>{
@@ -58,6 +69,19 @@ class MidiBridge {
       return;
     } on PlatformException {
       return;
+    }
+  }
+
+  Future<bool> openBluetoothMidi() async {
+    try {
+      final opened = await _methodChannel.invokeMethod<bool>(
+        'openBluetoothMidi',
+      );
+      return opened ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
     }
   }
 
@@ -85,6 +109,8 @@ sealed class MidiBridgeEvent {
 
     return switch (type) {
       'noteOn' => MidiNoteEvent.fromMap(map),
+      'noteOff' => MidiNoteOffEvent.fromMap(map),
+      'allNotesOff' => MidiAllNotesOffEvent.fromMap(map),
       'sourcesChanged' => const MidiSourcesChangedEvent(),
       _ => const MidiSourcesChangedEvent(),
     };
@@ -93,6 +119,49 @@ sealed class MidiBridgeEvent {
 
 class MidiSourcesChangedEvent extends MidiBridgeEvent {
   const MidiSourcesChangedEvent();
+}
+
+class MidiNoteOffEvent extends MidiBridgeEvent {
+  const MidiNoteOffEvent({
+    required this.midiNote,
+    required this.channel,
+    this.sourceId,
+    this.sourceName,
+  });
+
+  final int midiNote;
+  final int channel;
+  final int? sourceId;
+  final String? sourceName;
+
+  factory MidiNoteOffEvent.fromMap(Map<String, dynamic> map) {
+    return MidiNoteOffEvent(
+      midiNote: map['note'] as int,
+      channel: (map['channel'] as int?) ?? 0,
+      sourceId: map['sourceId'] as int?,
+      sourceName: map['sourceName'] as String?,
+    );
+  }
+}
+
+class MidiAllNotesOffEvent extends MidiBridgeEvent {
+  const MidiAllNotesOffEvent({
+    this.channel = 0,
+    this.sourceId,
+    this.sourceName,
+  });
+
+  final int channel;
+  final int? sourceId;
+  final String? sourceName;
+
+  factory MidiAllNotesOffEvent.fromMap(Map<String, dynamic> map) {
+    return MidiAllNotesOffEvent(
+      channel: (map['channel'] as int?) ?? 0,
+      sourceId: map['sourceId'] as int?,
+      sourceName: map['sourceName'] as String?,
+    );
+  }
 }
 
 class MidiNoteEvent extends MidiBridgeEvent {
@@ -115,8 +184,8 @@ class MidiNoteEvent extends MidiBridgeEvent {
   factory MidiNoteEvent.fromMap(Map<String, dynamic> map) {
     return MidiNoteEvent(
       midiNote: map['note'] as int,
-      velocity: map['velocity'] as int,
-      channel: map['channel'] as int,
+      velocity: (map['velocity'] as int?) ?? 0,
+      channel: (map['channel'] as int?) ?? 0,
       sourceId: map['sourceId'] as int?,
       sourceName: map['sourceName'] as String?,
     );

@@ -18,6 +18,13 @@ class AppStringsFr extends AppStrings {
       'Aucune note disponible dans cette étendue. Modifiez la clé, l’étendue sur la portée ou le calibrage dans les réglages.';
 
   @override
+  String get noPlayableNotesInSelectedOctaves =>
+      'Les octaves sélectionnées ne contiennent aucune note de cet exercice. Sélectionnez d’autres octaves sous le clavier ou modifiez l’étendue des notes dans les réglages de l’exercice.';
+
+  @override
+  String get selectAllOctaves => 'Sélectionner toutes les octaves';
+
+  @override
   String get midiConnectionFailed =>
       'Connexion MIDI impossible. Le clavier à l’écran reste disponible.';
 
@@ -223,7 +230,7 @@ class AppStringsFr extends AppStrings {
   String get startExercise => 'Commencer l’exercice';
 
   @override
-  String get noteProgression => 'Note suivante';
+  String get noteProgression => 'Question suivante';
 
   @override
   String get automaticAdvance => 'Automatiquement';
@@ -326,6 +333,9 @@ class AppStringsFr extends AppStrings {
   String get instrumentProfile => 'Profil de l’instrument';
 
   @override
+  String get exerciseOctaves => 'Octaves de l’exercice';
+
+  @override
   String get keyboardRange => 'Étendue du clavier';
 
   @override
@@ -382,6 +392,9 @@ class AppStringsFr extends AppStrings {
 
   @override
   String get themeGraphite => 'Graphite';
+
+  @override
+  String get pianoKeyLabels => 'Noms des notes sur les touches';
 
   @override
   String get keyLabelsAll => 'Toutes';
@@ -455,4 +468,310 @@ class AppStringsFr extends AppStrings {
 
   @override
   String get retryAction => 'Réessayer';
+
+  @override
+  String get allMidiDevices => 'Tous les appareils MIDI';
+
+  @override
+  String get playOnMidi => 'Jouez la note sur le clavier MIDI.';
+
+  @override
+  String get accidentals => 'Altérations';
+
+  @override
+  String get accidentalsKeyOnly => 'Armure seule';
+
+  @override
+  String get accidentalsChromatic => 'Avec ♯ ♭ ♮';
+
+  @override
+  String tryAgainAccidental(String note) {
+    return 'Joué : $note · Vérifiez l’altération.';
+  }
+
+  @override
+  String get exerciseFormat => 'Format de l’exercice';
+
+  @override
+  String get modeNotes => 'Notes';
+
+  @override
+  String get modeChordsStaff => 'Accords · Portée';
+
+  @override
+  String get modeChordsSymbol => 'Accords · Symbole';
+
+  @override
+  String get chordTypes => 'Types d’accords';
+
+  @override
+  String get chordMajor => 'Majeur';
+
+  @override
+  String get chordMinor => 'Mineur';
+
+  @override
+  String get chordDiminished => 'Diminué';
+
+  @override
+  String get chordAugmented => 'Augmenté';
+
+  @override
+  String get chordDominant7 => 'Dominante 7';
+
+  @override
+  String get chordMajor7 => 'Majeur 7';
+
+  @override
+  String get chordMinor7 => 'Mineur 7';
+
+  @override
+  String get chordInversions => 'Renversements';
+
+  @override
+  String get inversionRoot => 'État fondamental';
+
+  @override
+  String get inversionFirst => '1er renversement';
+
+  @override
+  String get inversionSecond => '2e renversement';
+
+  @override
+  String get voicingAnyInversion => 'Tout renversement';
+
+  @override
+  String get voicingSlashBass => 'Respecter la basse (C/E)';
+
+  @override
+  String get presetDiatonicTriads => 'Accords de la tonalité';
+
+  @override
+  String get presetDiatonicTriadsHint =>
+      'Accords parfaits majeurs, mineurs et diminués en Do majeur.';
+
+  @override
+  String get presetTriadInversions => 'Renversements d’accords';
+
+  @override
+  String get presetTriadInversionsHint =>
+      'État fondamental, 1er et 2e renversements en clé de sol.';
+
+  @override
+  String get presetSeventhChords => 'Accords de septième';
+
+  @override
+  String get presetSeventhChordsHint =>
+      'Septièmes de dominante, majeures et mineures avec renversements.';
+
+  @override
+  String get listenChord => 'Écouter';
+
+  @override
+  String get revealNotes => 'Afficher les notes';
+
+  @override
+  String get hideNotes => 'Masquer les notes';
+
+  @override
+  String get clearSelection => 'Effacer';
+
+  @override
+  String get nextChordAction => 'Accord suivant';
+
+  @override
+  String get pressChordKeys => 'Sélectionnez les notes de l’accord au piano';
+
+  @override
+  String get playChordOnMidi => 'Maintenez l’accord sur le clavier MIDI.';
+
+  @override
+  String playChordOnDevice(String name) {
+    return 'Maintenez l’accord sur $name.';
+  }
+
+  @override
+  String chordProgressFeedback(String notes, int matched, int total) {
+    return 'Maintenu : $notes ($matched/$total)';
+  }
+
+  @override
+  String chordWrongNotesFeedback(String notes) {
+    return 'Hors de l’accord : $notes · Réessayez.';
+  }
+
+  @override
+  String get chordWrongOctaveFeedback =>
+      'Bonnes notes, jouez dans l’octave et la position écrites.';
+
+  @override
+  String chordWrongBassFeedback(String bass) {
+    return 'Bon accord, placez $bass à la basse.';
+  }
+
+  @override
+  String get chordCategoryTriads => 'Accords de 3 sons & sus';
+
+  @override
+  String get chordCategorySevenths => 'Sixtes et septièmes';
+
+  @override
+  String get chordCategoryNinths => 'Accords de neuvième';
+
+  @override
+  String get chordSus2 => 'Suspendu 2';
+
+  @override
+  String get chordSus4 => 'Suspendu 4';
+
+  @override
+  String get chordSixth => 'Majeur 6';
+
+  @override
+  String get chordMinor6 => 'Mineur 6';
+
+  @override
+  String get chordHalfDiminished7 => 'Demi-diminué 7';
+
+  @override
+  String get chordDiminished7 => 'Diminué 7';
+
+  @override
+  String get chordMinorMajor7 => 'Mineur-majeur 7';
+
+  @override
+  String get chordAugmented7 => 'Augmenté 7';
+
+  @override
+  String get chordAdd9 => 'Add 9';
+
+  @override
+  String get chordDominant9 => 'Dominante 9';
+
+  @override
+  String get chordMajor9 => 'Majeur 9';
+
+  @override
+  String get chordMinor9 => 'Mineur 9';
+
+  @override
+  String get inversionThird => '3e renversement';
+
+  @override
+  String chordPlayedRecognizedFeedback(String chord, String notes) {
+    return 'Joué : $chord ($notes) · Réessayez.';
+  }
+
+  @override
+  String get bluetoothMidi => 'Bluetooth MIDI';
+
+  @override
+  String get bluetoothMidiHint =>
+      'Connecter un clavier MIDI sans fil par Bluetooth.';
+
+  @override
+  String get bluetoothMidiUnavailable =>
+      'Le MIDI Bluetooth nécessite un iPhone ou un iPad physique.';
+
+  @override
+  String get metronome => 'Métronome';
+
+  @override
+  String get startMetronome => 'Démarrer le métronome';
+
+  @override
+  String get stopMetronome => 'Arrêter le métronome';
+
+  @override
+  String metronomeTempo(int bpm) {
+    return '$bpm BPM';
+  }
+
+  @override
+  String get tapTempo => 'Tap';
+
+  @override
+  String get metronomeAccent => 'Temps fort';
+
+  @override
+  String get metronomeAccentOff => 'Non';
+
+  @override
+  String get settingsTitle => 'Réglages';
+
+  @override
+  String get showKeyboard => 'Afficher le clavier';
+
+  @override
+  String get hideKeyboard => 'Masquer le clavier';
+
+  @override
+  String get chordWrongVoicingFeedback =>
+      'Bonnes notes, jouez dans le renversement écrit.';
+
+  @override
+  String get modeNotesShort => 'Notes';
+
+  @override
+  String get modeChordQuiz => 'Quiz';
+
+  @override
+  String get modeChordsStaffShort => 'Accords';
+
+  @override
+  String get modeChordsSymbolShort => 'Symboles';
+
+  @override
+  String get doneAction => 'Terminé';
+
+  @override
+  String get chordQuizPrompt => 'Choisissez le chiffrage correspondant';
+
+  @override
+  String chordQuizWrongFeedback(String chord) {
+    return '$chord · Réessayez.';
+  }
+
+  @override
+  String get playPrompt => 'Jouer la note / l’accord';
+
+  @override
+  String get playPromptHint =>
+      'Jouer chaque note ou accord dès son apparition.';
+
+  @override
+  String get playAnswer => 'Jouer la réponse';
+
+  @override
+  String get playAnswerHint =>
+      'Jouer les notes et accords lors de votre réponse.';
+
+  @override
+  String get modeEarNotes => 'Oreille : notes';
+
+  @override
+  String get modeEarNotesShort => 'Oreille · Notes';
+
+  @override
+  String get modeEarChords => 'Oreille : accords';
+
+  @override
+  String get modeEarChordsShort => 'Oreille · Accords';
+
+  @override
+  String get listenNote => 'Écouter';
+
+  @override
+  String get earNotesPrompt => 'Écoutez et identifiez la note';
+
+  @override
+  String get earChordsPrompt => 'Écoutez et identifiez l’accord';
+
+  @override
+  String get earNotesSoundOffMessage =>
+      'Pour identifier une note à l’oreille, vous devez activer le son';
+
+  @override
+  String get earChordsSoundOffMessage =>
+      'Pour identifier un accord à l’oreille, vous devez activer le son';
 }

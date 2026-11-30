@@ -1,3 +1,4 @@
+import AppKit
 import AVFoundation
 import AudioToolbox
 import CoreMIDI
@@ -6,6 +7,20 @@ import XCTest
 @testable import NoteLearn
 
 class RunnerTests: XCTestCase {
+  func testStandardAboutPanelContainsBundledAndSupplementalLicenses() throws {
+    let url = try XCTUnwrap(Bundle.main.url(forResource: "Credits", withExtension: "rtf"))
+    let credits = try NSAttributedString(
+      url: url, options: [.documentType: NSAttributedString.DocumentType.rtf], documentAttributes: nil
+    ).string
+    for notice in [
+      "SIL OPEN FONT LICENSE", "CC0 1.0 Universal",
+      "https://creativecommons.org/licenses/by/4.0/", "Copyright © 2004-2024 Unicode, Inc.",
+      "Vladimir Kharlampidi", "shared_preferences_foundation",
+    ] {
+      XCTAssertTrue(credits.contains(notice), "Missing About credit: \(notice)")
+    }
+  }
+
   func testDecodesRunningStatusAcrossPacketsAndCallbacks() {
     var decoder = MidiByteStreamDecoder()
     XCTAssertEqual(decoder.consume([0x92, 60]), [])
@@ -46,10 +61,41 @@ class RunnerTests: XCTestCase {
     ]), [MidiNoteOn(note: 72, velocity: 127, channel: 15)])
   }
 
+  func testConsumeMessagesEmitsNoteOffZeroVelocityAndAllNotesOffForChordHold() {
+    var decoder = MidiByteStreamDecoder()
+    XCTAssertEqual(decoder.consumeMessages([
+      0x90, 60, 100, 64, 92, 67, 88,
+      64, 0,
+      0x80, 60, 64,
+      0xB0, 123, 0,
+    ]), [
+      .noteOn(MidiNoteOn(note: 60, velocity: 100, channel: 0)),
+      .noteOn(MidiNoteOn(note: 64, velocity: 92, channel: 0)),
+      .noteOn(MidiNoteOn(note: 67, velocity: 88, channel: 0)),
+      .noteOff(MidiNoteOff(note: 64, channel: 0)),
+      .noteOff(MidiNoteOff(note: 60, channel: 0)),
+      .allNotesOff(channel: 0),
+    ])
+  }
+
   func testNewStatusRecoversFromAnIncompleteMessage() {
     var decoder = MidiByteStreamDecoder()
     XCTAssertEqual(decoder.consume([64, 100, 0x90, 60, 0x91, 65, 95]), [
       MidiNoteOn(note: 65, velocity: 95, channel: 1),
+    ])
+  }
+
+  func testIndependentDecodersIsolateRunningStatusAcrossMultipleMidiSources() {
+    var interfaceDecoder = MidiByteStreamDecoder()
+    var keyboardDecoder = MidiByteStreamDecoder()
+
+    // Interface sends SysEx / clock traffic while keyboard streams running-status notes.
+    XCTAssertEqual(keyboardDecoder.consume([0x90, 60, 100]), [
+      MidiNoteOn(note: 60, velocity: 100, channel: 0),
+    ])
+    XCTAssertEqual(interfaceDecoder.consume([0xF0, 0x7E, 0x7F, 0x06, 0x01, 0xF7]), [])
+    XCTAssertEqual(keyboardDecoder.consume([64, 92]), [
+      MidiNoteOn(note: 64, velocity: 92, channel: 0),
     ])
   }
 

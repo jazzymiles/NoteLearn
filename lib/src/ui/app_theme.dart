@@ -1,6 +1,9 @@
-part of '../../main.dart';
+import 'package:flutter/material.dart';
 
-ThemeData _studioTheme(AppThemeVariant variant) {
+import '../app_preferences.dart';
+import 'theme_presets.dart';
+
+ThemeData studioTheme(AppThemeVariant variant) {
   final brightness = variant == AppThemeVariant.coral
       ? Brightness.light
       : Brightness.dark;
@@ -20,11 +23,13 @@ ThemeData _studioTheme(AppThemeVariant variant) {
         outlineVariant: AppPalette.border,
         error: AppPalette.warning,
       );
+  const fallbackFamilies = ['Apple Symbols', '.AppleSystemUIFont'];
   final base = ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
     brightness: brightness,
     fontFamily: 'Avenir Next',
+    fontFamilyFallback: fallbackFamilies,
   );
   return base.copyWith(
     scaffoldBackgroundColor: AppPalette.background,
@@ -77,6 +82,7 @@ ThemeData _studioTheme(AppThemeVariant variant) {
           bodyColor: AppPalette.ink,
           displayColor: AppPalette.ink,
           fontFamily: 'Avenir Next',
+          fontFamilyFallback: fallbackFamilies,
         ),
     dividerTheme: DividerThemeData(
       color: AppPalette.border,

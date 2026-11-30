@@ -1,38 +1,46 @@
 # NoteLearn
 
-NoteLearn is a sight-reading trainer for Mac. Read a note on the staff, then play it on the on-screen piano or a MIDI keyboard. Start with five notes in treble clef, or mix clefs and key signatures for a harder exercise.
+NoteLearn is a music sight-reading, chord, and ear-training app for macOS and iOS. Practice reading single notes and chords on the staff, playing from chord symbols, identifying chords, and recognizing pitches by ear using the on-screen piano or a USB/Bluetooth MIDI keyboard.
 
-![Treble-clef D5 in G major above a zoomed-in on-screen piano](docs/screenshots/practice.png)
+![Single-note practice in D major with F-sharp above a zoomed on-screen piano and octave bar](docs/screenshots/practice.png)
 
 <p>
-  <img src="docs/screenshots/practice-dark.png" width="49%" alt="Correct answer in the Night theme with all 88 piano keys visible" />
-  <img src="docs/screenshots/exercise.png" width="49%" alt="Exercise settings with treble and bass clefs, two keys selected, and a bass staff preview" />
+  <img src="docs/screenshots/chords.png" width="49%" alt="Seventh chord on the staff in the Night theme with held piano keys highlighted" />
+  <img src="docs/screenshots/chord-quiz-metronome.png" width="49%" alt="Chord quiz in the Dark Rose theme with the 108 BPM metronome popover open" />
 </p>
+
+<p>
+  <img src="docs/screenshots/practice-dark.png" width="49%" alt="Key-signature feedback in the Night theme with all 88 piano keys visible" />
+  <img src="docs/screenshots/exercise.png" width="49%" alt="Exercise configuration showing six formats, four clefs, 15 key signatures, and a live preview" />
+</p>
+
+![iOS screens showing single notes, slash-chord symbols, and the mobile chord quiz deck](docs/screenshots/mobile.png)
 
 ## Install on Mac
 
-The downloadable app runs on Macs with Apple Silicon and macOS 12 or later. Download the macOS arm64 ZIP from the [latest release](https://github.com/jazzymiles/NoteLearn/releases/latest).
+Runs on Apple Silicon Macs with macOS 12 or later. Download the Developer ID signed and Apple-notarized macOS arm64 ZIP from the [latest release](https://github.com/jazzymiles/NoteLearn/releases/latest).
 
-Double-click the ZIP in Finder, drag **NoteLearn.app** into **Applications**, and open it. In **Practice**, click the piano key that matches the note on the staff. To use a MIDI keyboard, select it in **Instrument**.
+Unzip the archive in Finder, drag **NoteLearn.app** into **Applications**, and open it. Play directly on the on-screen piano, or connect a MIDI controller and select it in **Instrument**.
 
 ## Features
 
-- **Exercise selection.** Choose one of three presets, or mix treble, bass, alto, and tenor clefs with any of the 15 key signatures from seven flats to seven sharps. Set up to three ledger lines independently above and below the staff.
-- **Practice and feedback.** Reveal a note name when you need a hint. A missed note appears on the staff, with feedback about the octave or key signature when applicable. Advance manually or set a delay of up to two seconds after a correct answer.
-- **On-screen piano.** Play across three octaves at a time or select **Fit 88** to see the full A0–C8 range. The bundled upright piano SoundFont supplies the sound.
-- **MIDI input.** Select a USB or Bluetooth MIDI source and see incoming notes in the live monitor. Each device can accept any octave, require the written octave, or limit exercises to the range you set by playing its lowest and highest keys.
-- **Note names and appearance.** Choose English (C D E), German (H for B natural), solfège (Do Re Mi), Russian (До Ре Ми), or numeric labels (1–7). Four color themes are available. The interface supports English, Russian, Spanish, German, French, and Italian.
+- **Six practice modes.** Switch between **Single notes**, **Chords · Staff**, **Chords · Symbols** (with slash-bass inversions), **Quiz** (4 chord choices), **Ear training: notes**, and **Ear training: chords** from **Exercise** or directly above the staff.
+- **Clefs, key signatures, and octaves.** Combine treble, bass, alto, and tenor clefs across all 15 key signatures (`7♭`–`7♯`). Toggle active octaves (`A0–C7`) directly below the piano, or enable **Fit 88** to display the full 88-key range.
+- **Chord library and voicings.** Practice 19 chord qualities—triads, sixths, sevenths, and ninths—in root position and inversions, with any-voicing, slash-bass, or exact staff-voicing validation. Hold chords simultaneously via MIDI or latch notes on the on-screen keyboard.
+- **MIDI and audio.** CoreMIDI USB and Bluetooth MIDI input on macOS and iOS with live note/velocity monitoring. Built-in upright piano SoundFont playback with independent toggles for master sound, prompt playback, and answer playback.
+- **Metronome.** Sample-accurate `40–208 BPM` metronome with tap tempo, visual beat pulse, and `Off`, `2/4`, `3/4`, or `4/4` downbeat accents.
+- **Notation, themes, and languages.** Choose English (`C D E`), German (`C D E … H / B`), Solfège (`Do Re Mi`), Russian (`До Ре Ми`), or Numeric (`1–7`) note names; key labels (`All`, `C only`, `Off`); and four themes (**Paper**, **Night**, **Dark Rose**, **Graphite**). Localized in English, Russian, German, Spanish, French, and Italian.
 
-## Run from source
+## Run from Source
 
-Install Flutter (Dart `^3.10.0`) and Xcode. From the project directory, run the following commands.
+Install Flutter (Dart `^3.10.0`) and Xcode, then run:
 
 ```sh
 flutter pub get
 flutter run -d macos
 ```
 
-The macOS build uses CoreMIDI for MIDI input and `AVAudioUnitSampler` for SoundFont playback.
+Both macOS and iOS targets use CoreMIDI for MIDI input and `AVAudioEngine` (`AVAudioUnitSampler` + `AVAudioPlayerNode`) for SoundFont and metronome playback.
 
 ## Test & Build
 

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:notelearn/main.dart';
 import 'package:notelearn/src/music_theory.dart';
@@ -27,7 +26,8 @@ Future<void> _play(WidgetTester tester, int note, {bool midi = true}) async {
       'sourceId': 101,
     });
   } else {
-    await tester.tap(find.byKey(ValueKey('piano-key-$note')));
+    final rect = tester.getRect(find.byKey(ValueKey('piano-key-$note')));
+    await tester.tapAt(Offset(rect.center.dx, rect.bottom - 8));
     await tester.pump();
   }
 }
@@ -74,8 +74,6 @@ void main() {
             'quiz_settings.autoAdvance': false,
             'quiz_settings.advanceDelayMs': 0,
             'quiz_settings.preset': 'firstNotes',
-            'quiz_settings.lowerStaffRange': 0,
-            'quiz_settings.upperStaffRange': 0,
           },
           handler: (call) async => call.method == 'getSources'
               ? (midi
@@ -97,8 +95,8 @@ void main() {
           findsOneWidget,
         );
 
-        // Additional playing must not erase the completed answer under review.
-        await _play(tester, original.pitch.midiNumber + 1, midi: midi);
+        final otherKey = original.pitch.midiNumber == 64 ? 67 : 64;
+        await _play(tester, otherKey, midi: midi);
         expect(staff(tester).secondaryPitch, original.pitch);
         await _tap(tester, 'nav-appearance');
         await _tap(tester, 'nav-practice');
@@ -152,7 +150,6 @@ void main() {
         'quiz_settings.notation': 'english',
         'quiz_settings.autoAdvance': false,
         'quiz_settings.advanceDelayMs': 1750,
-        'midi_keyboard_profile.-1.mode': 'exact',
       },
       handler: (call) async => call.method == 'getSources' ? [] : null,
     );
@@ -175,12 +172,6 @@ void main() {
       expect(saved.autoAdvance, isFalse);
       expect(saved.advanceDelayMs, 1750);
       expect(saved.notation, NotationSystem.english);
-      expect(
-        (await SharedPreferences.getInstance()).getString(
-          'midi_keyboard_profile.-1.mode',
-        ),
-        'exact',
-      );
 
       await tester.pumpWidget(const SizedBox());
       await tester.pumpAndSettle();
@@ -196,22 +187,21 @@ void main() {
     }
   });
 
-  testWidgets(
-    'first notes range is shown and custom changes leave the preset',
-    (tester) async {
-      await boot(
-        tester,
-        preferences: {'quiz_settings.notation': 'english'},
-        handler: (call) async => call.method == 'getSources' ? [] : null,
-      );
-      await _tap(tester, 'nav-exercise');
-      await _tap(tester, 'preset-firstNotes');
-      await _tap(tester, 'nav-exercise');
-      final range = find.byKey(const ValueKey('staff-range-label'));
-      expect(tester.widget<Text>(range).data, 'Notes: E4 — B4');
-      await _tap(tester, 'range-upper-1');
-      expect((await QuizSettingsStore().load()).preset, isNull);
-      expect(tester.widget<Text>(range).data, 'Notes: E4 — A5');
-    },
-  );
+  testWidgets('toggling octaves below keyboard leaves a preset cleanly', (
+    tester,
+  ) async {
+    await boot(
+      tester,
+      preferences: {'quiz_settings.notation': 'english'},
+      handler: (call) async => call.method == 'getSources' ? [] : null,
+    );
+    await _tap(tester, 'nav-exercise');
+    await _tap(tester, 'preset-firstNotes');
+    expect(
+      (await QuizSettingsStore().load()).preset,
+      ExercisePreset.firstNotes,
+    );
+    await _tap(tester, 'octave-5');
+    expect((await QuizSettingsStore().load()).preset, isNull);
+  });
 }

@@ -121,9 +121,10 @@ void main() {
     );
     final target = staff(tester).note!;
     await emit(tester, {'type': 'sourcesChanged'});
-    await tester.tap(
+    final keyRect = tester.getRect(
       find.byKey(ValueKey('piano-key-${target.pitch.midiNumber}')),
     );
+    await tester.tapAt(Offset(keyRect.center.dx, keyRect.bottom - 8));
     await tester.pump();
     final playedWhileRefreshing = staff(tester).secondaryPitch;
     refresh.complete([]);
@@ -132,50 +133,42 @@ void main() {
     expect(staff(tester).note, same(target));
   });
 
-  for (final mode in ['exact', 'anyOctave']) {
-    testWidgets('wrong flat note keeps its spelling in $mode mode', (
+  testWidgets('wrong flat note keeps its spelling', (tester) async {
+    await boot(
       tester,
-    ) async {
-      await boot(
-        tester,
-        preferences: {
-          'quiz_settings.keySignature': -2,
-          'quiz_settings.notation': 'english',
-          'quiz_settings.autoAdvance': false,
-          'midi_keyboard_profile.101.mode': mode,
-        },
-        handler: (call) async => call.method == 'getSources' ? [_source] : null,
-      );
-      // Both B-flat and E-flat are in this key. Choose one different from the
-      // random target, and play it an octave below the usual exercise range.
-      final target = staff(tester).note!.pitch;
-      final midi = target.midiNumber % 12 == 3 ? 46 : 39;
-      final name = midi == 46 ? 'B♭2' : 'E♭2';
-      await emit(tester, {
-        'type': 'noteOn',
-        'note': midi,
-        'velocity': 100,
-        'channel': 0,
-        'sourceId': 101,
-      });
-      expect(staff(tester).secondaryPitch!.accidental, -1);
-      expect(
-        tester
-            .widget<Text>(find.byKey(const ValueKey('practice-feedback')))
-            .data,
-        contains(name),
-      );
-      final keySemantics = tester.widget<Semantics>(
-        find
-            .descendant(
-              of: find.byKey(ValueKey('piano-key-$midi')),
-              matching: find.byType(Semantics),
-            )
-            .first,
-      );
-      expect(keySemantics.properties.label, name);
+      preferences: {
+        'quiz_settings.keySignature': -2,
+        'app_preferences.fit88': true,
+        'quiz_settings.notation': 'english',
+        'quiz_settings.autoAdvance': false,
+      },
+      handler: (call) async => call.method == 'getSources' ? [_source] : null,
+    );
+    final target = staff(tester).note!.pitch;
+    final midi = target.midiNumber % 12 == 3 ? 58 : 63;
+    final name = midi == 58 ? 'B♭3' : 'E♭4';
+    await emit(tester, {
+      'type': 'noteOn',
+      'note': midi,
+      'velocity': 100,
+      'channel': 0,
+      'sourceId': 101,
     });
-  }
+    expect(staff(tester).secondaryPitch!.accidental, -1);
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('practice-feedback'))).data,
+      contains(name),
+    );
+    final keySemantics = tester.widget<Semantics>(
+      find
+          .descendant(
+            of: find.byKey(ValueKey('piano-key-$midi')),
+            matching: find.byType(Semantics),
+          )
+          .first,
+    );
+    expect(keySemantics.properties.label, name);
+  });
 
   testWidgets('correct exact-octave answers retain the target spelling', (
     tester,
@@ -184,22 +177,19 @@ void main() {
       tester,
       preferences: {
         'quiz_settings.keySignature': 7,
-        'midi_keyboard_profile.101.mode': 'calibratedRange',
-        'midi_keyboard_profile.101.min': 65,
-        'midi_keyboard_profile.101.max': 65,
+        'quiz_settings.autoAdvance': false,
       },
       handler: (call) async => call.method == 'getSources' ? [_source] : null,
     );
     final target = staff(tester).note!.pitch;
     await emit(tester, {
       'type': 'noteOn',
-      'note': 65,
+      'note': target.midiNumber,
       'velocity': 100,
       'channel': 0,
       'sourceId': 101,
     });
     expect(staff(tester).secondaryPitch, target);
-    await tester.pump(const Duration(seconds: 1));
   });
 
   testWidgets(
@@ -238,24 +228,6 @@ void main() {
     },
   );
 
-  testWidgets('incompatible calibration shows how to recover', (tester) async {
-    await boot(
-      tester,
-      preferences: {
-        'midi_keyboard_profile.101.mode': 'calibratedRange',
-        'midi_keyboard_profile.101.min': 21,
-        'midi_keyboard_profile.101.max': 30,
-      },
-      handler: (call) async => call.method == 'getSources' ? [_source] : null,
-    );
-    expect(staff(tester).note, isNull);
-    expect(find.textContaining('No playable notes'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('recover-range')));
-    await tester.pumpAndSettle();
-    expect(staff(tester).note, isNotNull);
-    expect(find.textContaining('No playable notes'), findsNothing);
-  });
-
   testWidgets('failed MIDI connection leaves the screen keyboard usable', (
     tester,
   ) async {
@@ -263,7 +235,8 @@ void main() {
       tester,
       handler: (call) async {
         if (call.method == 'getSources') return [_source];
-        if (call.method == 'selectSource') {
+        if (call.method == 'selectAllSources' ||
+            call.method == 'selectSource') {
           throw PlatformException(code: 'source_missing');
         }
         return null;
@@ -312,7 +285,7 @@ void main() {
       tester,
       handler: (call) async {
         if (call.method == 'getSources') return [_source];
-        if (call.method == 'selectSource') connections++;
+        if (call.method == 'selectAllSources') connections++;
         return null;
       },
     );
@@ -326,32 +299,44 @@ void main() {
     expect(connections, 1);
   });
 
-  testWidgets('explicit screen selection survives device removal and return', (
-    tester,
-  ) async {
-    var sources = <Map<String, Object>>[_source];
-    await boot(
-      tester,
-      handler: (call) async => call.method == 'getSources' ? sources : null,
-    );
-    await openInstrument(tester);
-    tester
-        .widget<DropdownButton<String>>(find.byType(DropdownButton<String>))
-        .onChanged!('screen');
-    await tester.pumpAndSettle();
-    sources = [];
-    await emit(tester, {'type': 'sourcesChanged'});
-    await tester.pumpAndSettle();
-    sources = [_source];
-    await emit(tester, {'type': 'sourcesChanged'});
-    await tester.pumpAndSettle();
-    expect(
+  testWidgets(
+    'explicit screen selection survives device removal, return and relaunch',
+    (tester) async {
+      var sources = <Map<String, Object>>[_source];
+      await boot(
+        tester,
+        handler: (call) async => call.method == 'getSources' ? sources : null,
+      );
+      await openInstrument(tester);
       tester
           .widget<DropdownButton<String>>(find.byType(DropdownButton<String>))
-          .value,
-      'screen',
-    );
-  });
+          .onChanged!('screen');
+      await tester.pumpAndSettle();
+      sources = [];
+      await emit(tester, {'type': 'sourcesChanged'});
+      await tester.pumpAndSettle();
+      sources = [_source];
+      await emit(tester, {'type': 'sourcesChanged'});
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<DropdownButton<String>>(find.byType(DropdownButton<String>))
+            .value,
+        'screen',
+      );
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(const NoteLearnApp());
+      await tester.pumpAndSettle();
+      await openInstrument(tester);
+      expect(
+        tester
+            .widget<DropdownButton<String>>(find.byType(DropdownButton<String>))
+            .value,
+        'screen',
+      );
+    },
+  );
 
   testWidgets('late source refresh cannot overwrite a newer result', (
     tester,
@@ -378,13 +363,151 @@ void main() {
     await tester.pumpAndSettle();
     pending.complete([_source]);
     await tester.pumpAndSettle();
-    expect(
+    final dropdown = tester.widget<DropdownButton<String>>(
+      find.byType(DropdownButton<String>),
+    );
+    expect(dropdown.value, 'all');
+    expect(dropdown.items!.map((item) => item.value).toList(), [
+      'screen',
+      'all',
+      'midi:202',
+    ]);
+  });
+
+  testWidgets(
+    'all MIDI devices mode receives notes from a keyboard sorted after an audio interface',
+    (tester) async {
+      var selectAllCalls = 0;
+      await boot(
+        tester,
+        preferences: {'quiz_settings.autoAdvance': false},
+        handler: (call) async {
+          if (call.method == 'getSources') {
+            return [
+              {'id': 101, 'name': 'MiniFuse 2'},
+              {'id': 202, 'name': 'Studiologic SL88'},
+            ];
+          }
+          if (call.method == 'selectAllSources') selectAllCalls++;
+          return null;
+        },
+      );
+      expect(selectAllCalls, 1);
+      final target = staff(tester).note!;
+      await emit(tester, {
+        'type': 'noteOn',
+        'note': target.pitch.midiNumber,
+        'velocity': 100,
+        'channel': 0,
+        'sourceId': 202,
+        'sourceName': 'Studiologic SL88',
+      });
+      expect(staff(tester).secondaryPitch, target.pitch);
+
+      await openInstrument(tester);
+      expect(
+        tester
+            .widget<DropdownButton<String>>(find.byType(DropdownButton<String>))
+            .value,
+        'all',
+      );
+    },
+  );
+
+  testWidgets(
+    'pinned MIDI source persists across relaunches and matches by name if id changes',
+    (tester) async {
+      var sources = <Map<String, Object>>[
+        {'id': 101, 'name': 'MiniFuse 2'},
+        {'id': 202, 'name': 'Studiologic SL88'},
+      ];
+      final selectedIds = <int>[];
+      await boot(
+        tester,
+        preferences: {'quiz_settings.autoAdvance': false},
+        handler: (call) async {
+          if (call.method == 'getSources') return sources;
+          if (call.method == 'selectSource') {
+            selectedIds.add(call.arguments['id'] as int);
+          }
+          return null;
+        },
+      );
+      await openInstrument(tester);
       tester
           .widget<DropdownButton<String>>(find.byType(DropdownButton<String>))
-          .value,
-      'midi:202',
-    );
-  });
+          .onChanged!('midi:202');
+      await tester.pumpAndSettle();
+      expect(selectedIds, [202]);
+
+      await openPractice(tester);
+      final target = staff(tester).note!;
+      // Notes from the unselected audio interface are ignored.
+      await emit(tester, {
+        'type': 'noteOn',
+        'note': target.pitch.midiNumber,
+        'velocity': 100,
+        'channel': 0,
+        'sourceId': 101,
+      });
+      expect(staff(tester).secondaryPitch, isNull);
+
+      // Simulate relaunch after plugging Studiologic into another USB port (new id).
+      sources = [
+        {'id': 101, 'name': 'MiniFuse 2'},
+        {'id': 303, 'name': 'Studiologic SL88'},
+      ];
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(const NoteLearnApp());
+      await tester.pumpAndSettle();
+      expect(selectedIds.last, 303);
+      await openInstrument(tester);
+      expect(
+        tester
+            .widget<DropdownButton<String>>(find.byType(DropdownButton<String>))
+            .value,
+        'midi:303',
+      );
+    },
+  );
+
+  testWidgets(
+    'hot-plugging a second MIDI device in all-devices mode keeps current note and connects it',
+    (tester) async {
+      var sources = <Map<String, Object>>[
+        {'id': 101, 'name': 'MiniFuse 2'},
+      ];
+      var selectAllCalls = 0;
+      await boot(
+        tester,
+        preferences: {'quiz_settings.autoAdvance': false},
+        handler: (call) async {
+          if (call.method == 'getSources') return sources;
+          if (call.method == 'selectAllSources') selectAllCalls++;
+          return null;
+        },
+      );
+      final target = staff(tester).note!;
+      sources = [
+        {'id': 101, 'name': 'MiniFuse 2'},
+        {'id': 202, 'name': 'Studiologic SL88'},
+      ];
+      await emit(tester, {'type': 'sourcesChanged'});
+      await tester.pumpAndSettle();
+      expect(selectAllCalls, 2);
+      expect(staff(tester).note, same(target));
+
+      await emit(tester, {
+        'type': 'noteOn',
+        'note': target.pitch.midiNumber,
+        'velocity': 95,
+        'channel': 0,
+        'sourceId': 202,
+      });
+      expect(staff(tester).secondaryPitch, target.pitch);
+    },
+  );
 
   testWidgets('zero velocity and notes from another source are ignored', (
     tester,

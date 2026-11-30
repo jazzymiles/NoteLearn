@@ -70,12 +70,12 @@ void main() {
     }
   });
 
-  for (final (locale, title) in [
-    (const Locale('es', 'MX'), 'Lectura a primera vista'),
-    (const Locale('fr', 'CA'), 'Lecture à vue'),
-    (const Locale('de', 'AT'), 'Vom Blatt lesen'),
-    (const Locale('it', 'CH'), 'Lettura a prima vista'),
-    (const Locale('ja'), 'Sight reading'),
+  for (final (locale, navLabel) in [
+    (const Locale('es', 'MX'), 'Práctica'),
+    (const Locale('fr', 'CA'), 'Pratique'),
+    (const Locale('de', 'AT'), 'Üben'),
+    (const Locale('it', 'CH'), 'Pratica'),
+    (const Locale('ja'), 'Practice'),
   ]) {
     testWidgets('system locale $locale selects the expected interface', (
       tester,
@@ -83,7 +83,7 @@ void main() {
       await bootStudio(tester, const Size(1050, 680), 'en');
       tester.binding.platformDispatcher.localesTestValue = [locale];
       await tester.pumpAndSettle();
-      expect(find.text(title), findsOneWidget);
+      expect(find.text(navLabel), findsOneWidget);
       final context = tester.element(find.byType(NoteLearnHomePage));
       expect(
         Localizations.localeOf(context).languageCode,
@@ -103,7 +103,7 @@ void main() {
       await tester.pumpAndSettle();
       tester.binding.platformDispatcher.localesTestValue = const [Locale('it')];
       await tester.pumpAndSettle();
-      expect(find.text('Lettura a prima vista'), findsOneWidget);
+      expect(find.text('Pratica'), findsOneWidget);
       final after = tester.widget<CustomPaint>(staff).painter! as StaffPainter;
       expect(after.note, same(before.note));
       expect(
@@ -114,7 +114,9 @@ void main() {
       await tester.pumpAndSettle();
       tester.binding.platformDispatcher.localesTestValue = const [Locale('es')];
       await tester.pumpAndSettle();
-      expect(find.text('Tu ejercicio'), findsOneWidget);
+      expect(find.text('Ejercicio'), findsWidgets);
+      await tester.tap(find.byKey(const ValueKey('nav-appearance')));
+      await tester.pumpAndSettle();
       expect(
         tester
             .widget<DropdownButton<NotationSystem>>(
@@ -137,7 +139,7 @@ void main() {
       Locale('fr', 'CA'),
     ];
     await tester.pumpAndSettle();
-    expect(find.text('Lecture à vue'), findsOneWidget);
+    expect(find.text('Pratique'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

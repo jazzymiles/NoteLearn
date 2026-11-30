@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:notelearn/src/app_preferences.dart';
-import 'package:notelearn/src/keyboard_profile.dart';
 import 'package:notelearn/src/music_theory.dart';
 import 'package:notelearn/src/quiz_settings_store.dart';
 
@@ -35,60 +34,68 @@ void main() {
       keys: [
         'app_preferences.theme',
         'app_preferences.soundEnabled',
+        'app_preferences.playPromptSound',
+        'app_preferences.playAnswerSound',
         'app_preferences.keyLabelMode',
+        'app_preferences.showNoteName',
+        'app_preferences.selectedOctaveMask',
+        'app_preferences.fit88',
+        'app_preferences.midiInput',
+        'app_preferences.metronomeBpm',
+        'app_preferences.metronomeBeatsPerBar',
       ],
       createSave: () {
         final store = AppPreferencesStore();
         return () => store.save(
-          const AppPreferences(
+          AppPreferences(
             theme: AppThemeVariant.darkRose,
             soundEnabled: false,
             keyLabelMode: PianoKeyLabelMode.cOnly,
+            showNoteName: true,
+            selectedOctaveMask: 0x30,
+            fit88: true,
+            midiInput: AppPreferences.encodeMidiSource(
+              id: 202,
+              name: 'Studiologic',
+            ),
           ),
         );
       },
     ),
-    for (final preset in [null, ExercisePreset.firstNotes])
+    for (final (name, settings) in [
+      ('custom exercise', QuizSettings.initial()),
+      (
+        'preset exercise',
+        QuizSettings.initial().withPreset(ExercisePreset.firstNotes),
+      ),
+      (
+        'chord preset exercise',
+        QuizSettings.initial().withChordPreset(
+          ChordExercisePreset.triadInversions,
+        ),
+      ),
+    ])
       _SaveCase(
-        name: preset == null ? 'custom exercise' : 'preset exercise',
+        name: name,
         keys: [
           'quiz_settings.clef',
           'quiz_settings.keySignature',
           'quiz_settings.clefs',
           'quiz_settings.keySignatures',
           'quiz_settings.notation',
-          'quiz_settings.lowerStaffRange',
-          'quiz_settings.upperStaffRange',
           'quiz_settings.advanceDelayMs',
           'quiz_settings.autoAdvance',
+          'quiz_settings.includeAccidentals',
+          'quiz_settings.exerciseMode',
+          'quiz_settings.chordQualities',
+          'quiz_settings.chordInversions',
+          'quiz_settings.chordVoicingMode',
           'quiz_settings.preset',
+          'quiz_settings.chordPreset',
         ],
         createSave: () {
           final store = QuizSettingsStore();
-          final settings = preset == null
-              ? QuizSettings.initial()
-              : QuizSettings.initial().withPreset(preset);
           return () => store.save(settings);
-        },
-      ),
-    for (final calibrated in [true, false])
-      _SaveCase(
-        name: calibrated ? 'calibrated profile' : 'cleared profile',
-        keys: [
-          'midi_keyboard_profile.42.mode',
-          'midi_keyboard_profile.42.min',
-          'midi_keyboard_profile.42.max',
-        ],
-        createSave: () {
-          final store = KeyboardProfileStore();
-          final profile = calibrated
-              ? const KeyboardProfile(
-                  validationMode: NoteValidationMode.calibratedRange,
-                  minMidiNote: 36,
-                  maxMidiNote: 84,
-                )
-              : const KeyboardProfile(validationMode: NoteValidationMode.exact);
-          return () => store.save(42, profile);
         },
       ),
   ];
@@ -131,6 +138,26 @@ void main() {
       },
     );
   }
+
+  test(
+    'a failed octave selection write preserves fit88 and the saved mask',
+    () async {
+      final store = AppPreferencesStore();
+      const previous = AppPreferences(selectedOctaveMask: 0x10);
+      expect(await store.save(previous), isTrue);
+      storage.failedKey = 'flutter.app_preferences.selectedOctaveMask';
+      expect(
+        await store.save(
+          previous.copyWith(selectedOctaveMask: 0x30, fit88: true),
+        ),
+        isFalse,
+      );
+      SharedPreferences.resetStatic();
+      final persisted = await store.load();
+      expect(persisted.selectedOctaveMask, 0x10);
+      expect(persisted.fit88, isTrue);
+    },
+  );
 
   test(
     'failed save preserves write order and reads wait for newer edits',

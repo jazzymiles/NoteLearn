@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:notelearn/src/app_preferences.dart';
-import 'package:notelearn/src/keyboard_profile.dart';
 import 'package:notelearn/src/music_theory.dart';
 import 'package:notelearn/src/quiz_settings_store.dart';
 
@@ -38,8 +37,6 @@ void main() {
         clefs: [ClefType.bass, ClefType.tenor],
         keySignatures: [-3, 2],
         notation: NotationSystem.english,
-        lowerStaffRange: -3,
-        upperStaffRange: 1,
         advanceDelayMs: 250,
       ),
     );
@@ -48,14 +45,11 @@ void main() {
 
     final readDuringSave = await pendingRead;
     expect(readDuringSave.advanceDelayMs, 250);
-    // Reload from the backend to verify persistence rather than just the cache.
     SharedPreferences.resetStatic();
     final actual = await store.load();
     expect(actual.clefs, [ClefType.bass, ClefType.tenor]);
     expect(actual.keySignatures, [-3, 2]);
     expect(actual.notation, NotationSystem.english);
-    expect(actual.lowerStaffRange, -3);
-    expect(actual.upperStaffRange, 1);
     expect(actual.advanceDelayMs, 250);
   });
 
@@ -71,6 +65,7 @@ void main() {
         const AppPreferences(
           theme: AppThemeVariant.monochrome,
           soundEnabled: false,
+          showNoteName: true,
         ),
       );
       final pendingRead = store.load();
@@ -81,35 +76,7 @@ void main() {
       final actual = await store.load();
       expect(actual.theme, AppThemeVariant.monochrome);
       expect(actual.soundEnabled, isFalse);
-    },
-  );
-
-  test(
-    'clearing calibration while a save is pending cannot restore it',
-    () async {
-      final store = KeyboardProfileStore();
-      final first = store.save(
-        42,
-        const KeyboardProfile(
-          validationMode: NoteValidationMode.calibratedRange,
-          minMidiNote: 36,
-          maxMidiNote: 84,
-        ),
-      );
-      await storage.firstWriteStarted.future;
-      final second = store.save(
-        42,
-        const KeyboardProfile(validationMode: NoteValidationMode.exact),
-      );
-      final pendingRead = store.load(42);
-      await storage.finishWrites(first, second);
-
-      expect((await pendingRead).hasCalibratedRange, isFalse);
-      SharedPreferences.resetStatic();
-      final actual = await store.load(42);
-      expect(actual.validationMode, NoteValidationMode.exact);
-      expect(actual.minMidiNote, isNull);
-      expect(actual.maxMidiNote, isNull);
+      expect(actual.showNoteName, isTrue);
     },
   );
 }
@@ -144,7 +111,6 @@ class _DelayedPreferences {
   }
 
   Future<void> finishWrites(Future<void> first, Future<void> second) async {
-    // Allow queued microtasks to run while the first platform write is blocked.
     await Future<void>.delayed(Duration.zero);
     final attemptsBeforeRelease = writeAttempts;
     release();

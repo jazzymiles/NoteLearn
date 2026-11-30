@@ -39,21 +39,32 @@ class QuizSettingsStore {
           if (int.tryParse(text) case final int key)
             if (key >= -7 && key <= 7) key,
       ];
-      final legacyLedgerLines = preferences.getInt('$_prefix.ledgerLines');
-      final lowerStaffRangeValue =
-          preferences.getInt('$_prefix.lowerStaffRange') ??
-          (legacyLedgerLines == null
-              ? fallback.lowerStaffRange
-              : -legacyLedgerLines);
-      final upperStaffRangeValue =
-          preferences.getInt('$_prefix.upperStaffRange') ??
-          legacyLedgerLines ??
-          fallback.upperStaffRange;
       final advanceDelayMs =
           (preferences.getInt('$_prefix.advanceDelayMs') ??
                   fallback.advanceDelayMs)
               .clamp(0, 2000)
               .toInt();
+
+      final storedQualities = preferences.getStringList(
+        '$_prefix.chordQualities',
+      );
+      final chordQualities = storedQualities == null
+          ? fallback.chordQualities
+          : [
+              for (final name in storedQualities)
+                for (final value in ChordQuality.values)
+                  if (value.name == name) value,
+            ];
+      final storedInversions = preferences.getStringList(
+        '$_prefix.chordInversions',
+      );
+      final chordInversions = storedInversions == null
+          ? fallback.chordInversions
+          : [
+              for (final name in storedInversions)
+                for (final value in ChordInversion.values)
+                  if (value.name == name) value,
+            ];
 
       return QuizSettings(
         clef: clef,
@@ -61,20 +72,35 @@ class QuizSettingsStore {
         clefs: clefs.isEmpty ? [clef] : clefs,
         keySignatures: keys.isEmpty ? [keySignature] : keys,
         notation: notation,
-        lowerStaffRange:
-            QuizSettings.lowerStaffRangeOptions.contains(lowerStaffRangeValue)
-            ? lowerStaffRangeValue
-            : fallback.lowerStaffRange,
-        upperStaffRange:
-            QuizSettings.upperStaffRangeOptions.contains(upperStaffRangeValue)
-            ? upperStaffRangeValue
-            : fallback.upperStaffRange,
         advanceDelayMs: advanceDelayMs,
         autoAdvance:
             preferences.getBool('$_prefix.autoAdvance') ?? fallback.autoAdvance,
+        includeAccidentals:
+            preferences.getBool('$_prefix.includeAccidentals') ??
+            fallback.includeAccidentals,
+        exerciseMode: _enumByName(
+          ExerciseMode.values,
+          preferences.getString('$_prefix.exerciseMode'),
+          fallback.exerciseMode,
+        ),
+        chordQualities: chordQualities.isEmpty
+            ? fallback.chordQualities
+            : chordQualities,
+        chordInversions: chordInversions.isEmpty
+            ? fallback.chordInversions
+            : chordInversions,
+        chordVoicingMode: _enumByName(
+          ChordVoicingMode.values,
+          preferences.getString('$_prefix.chordVoicingMode'),
+          fallback.chordVoicingMode,
+        ),
         preset: _enumByNameOrNull(
           ExercisePreset.values,
           preferences.getString('$_prefix.preset'),
+        ),
+        chordPreset: _enumByNameOrNull(
+          ChordExercisePreset.values,
+          preferences.getString('$_prefix.chordPreset'),
         ),
       );
     } catch (_) {
@@ -83,8 +109,6 @@ class QuizSettingsStore {
   }
 
   Future<bool> save(QuizSettings settings) {
-    // A slider can trigger another save while the previous write is pending.
-    // Keep each complete settings snapshot in the order it was requested.
     return _pendingSave = _pendingSave.then((_) => _save(settings));
   }
 
@@ -92,6 +116,7 @@ class QuizSettingsStore {
     try {
       final preferences = await SharedPreferences.getInstance();
       final preset = settings.preset;
+      final chordPreset = settings.chordPreset;
       final writes = <Future<bool> Function()>[
         () => preferences.setString('$_prefix.clef', settings.clef.name),
         () =>
@@ -107,22 +132,38 @@ class QuizSettingsStore {
         () =>
             preferences.setString('$_prefix.notation', settings.notation.name),
         () => preferences.setInt(
-          '$_prefix.lowerStaffRange',
-          settings.lowerStaffRange,
-        ),
-        () => preferences.setInt(
-          '$_prefix.upperStaffRange',
-          settings.upperStaffRange,
-        ),
-        () => preferences.setInt(
           '$_prefix.advanceDelayMs',
           settings.advanceDelayMs,
         ),
         () => preferences.setBool('$_prefix.autoAdvance', settings.autoAdvance),
+        () => preferences.setBool(
+          '$_prefix.includeAccidentals',
+          settings.includeAccidentals,
+        ),
+        () => preferences.setString(
+          '$_prefix.exerciseMode',
+          settings.exerciseMode.name,
+        ),
+        () => preferences.setStringList(
+          '$_prefix.chordQualities',
+          settings.chordQualities.map((q) => q.name).toList(),
+        ),
+        () => preferences.setStringList(
+          '$_prefix.chordInversions',
+          settings.chordInversions.map((i) => i.name).toList(),
+        ),
+        () => preferences.setString(
+          '$_prefix.chordVoicingMode',
+          settings.chordVoicingMode.name,
+        ),
         if (preset == null)
           () => preferences.remove('$_prefix.preset')
         else
           () => preferences.setString('$_prefix.preset', preset.name),
+        if (chordPreset == null)
+          () => preferences.remove('$_prefix.chordPreset')
+        else
+          () => preferences.setString('$_prefix.chordPreset', chordPreset.name),
       ];
       var saved = true;
       for (final write in writes) {

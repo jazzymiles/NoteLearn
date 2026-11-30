@@ -10,6 +10,8 @@
     }
   },
   "noPlayableNotes": "No playable notes in this range. Change the clef, staff range or calibration in Settings.",
+  "noPlayableNotesInSelectedOctaves": "The selected octaves contain no notes for this exercise. Select other octaves below the keyboard or change the note range in Exercise settings.",
+  "selectAllOctaves": "Select all octaves",
   "midiConnectionFailed": "Could not connect MIDI. The on-screen keyboard is available.",
   "staffHint": "Read the note and play it on MIDI or the on-screen keyboard.",
   "revealHint": "Show note",
@@ -121,7 +123,7 @@
   "presetBass": "Bass clef",
   "presetBassHint": "All notes on the bass staff, no ledger lines.",
   "startExercise": "Start exercise",
-  "noteProgression": "Next note",
+  "noteProgression": "Next task",
   "automaticAdvance": "Automatically",
   "manualAdvance": "Manually",
   "manualAdvanceHint": "The correct answer stays on screen until you press “Next note”.",
@@ -169,6 +171,7 @@
   "inputSource": "Input source",
   "checkAnswer": "How to check your answer",
   "instrumentProfile": "Instrument profile",
+  "exerciseOctaves": "Exercise octaves",
   "keyboardRange": "Keyboard range",
   "rangeNotSet": "Not set",
   "cancel": "Cancel",
@@ -187,9 +190,10 @@
   "themeNight": "Night",
   "themeRose": "Dark Rose",
   "themeGraphite": "Graphite",
+  "pianoKeyLabels": "Piano key labels",
   "keyLabelsAll": "All",
   "keyLabelsCOnly": "C only",
-  "keyLabelsHide": "Hide",
+  "keyLabelsHide": "Off",
   "tryAgainOctaveHigher": "Played {note} · Right note, play higher ↑",
   "@tryAgainOctaveHigher": {
     "description": "Feedback when the pitch class matches but the played octave is too low.",
@@ -219,7 +223,7 @@
   },
   "midiMonitorIdle": "Waiting for MIDI note…",
   "openExerciseSettings": "All exercise settings…",
-  "soundHint": "Play piano sounds as you press the keys.",
+  "soundHint": "Enable built-in piano audio.",
   "noAccidentals": "No accidentals",
   "restoreKeyboardZoom": "Restore keyboard zoom",
   "fitAllKeys": "Fit all 88 keys",
@@ -239,5 +243,171 @@
   "fullKeyboardRange": "A0 — C8 · 88 keys",
   "mouseOrTouch": "Mouse or touch",
   "preferencesSaveFailed": "Your changes apply now, but could not be saved for the next launch.",
-  "retryAction": "Retry"
+  "retryAction": "Retry",
+  "allMidiDevices": "All MIDI devices",
+  "playOnMidi": "Play the note on your MIDI keyboard.",
+  "accidentals": "Accidentals",
+  "accidentalsKeyOnly": "Key signature only",
+  "accidentalsChromatic": "Accidentals ♯ ♭ ♮",
+  "tryAgainAccidental": "Played {note} · Check the accidental.",
+  "@tryAgainAccidental": {
+    "description": "Feedback when the staff letter matches but a written accidental on the note was missed.",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseFormat": "Exercise format",
+  "modeNotes": "Single notes",
+  "modeChordsStaff": "Chords · Staff",
+  "modeChordsSymbol": "Chords · Symbols",
+  "chordTypes": "Chord types",
+  "chordMajor": "Major",
+  "chordMinor": "Minor",
+  "chordDiminished": "Diminished",
+  "chordAugmented": "Augmented",
+  "chordDominant7": "Dominant 7",
+  "chordMajor7": "Major 7",
+  "chordMinor7": "Minor 7",
+  "chordInversions": "Inversions",
+  "inversionRoot": "Root position",
+  "inversionFirst": "1st inversion",
+  "inversionSecond": "2nd inversion",
+  "voicingAnyInversion": "Any inversion",
+  "voicingSlashBass": "Match bass (C/E)",
+  "presetDiatonicTriads": "Key triads",
+  "presetDiatonicTriadsHint": "Major, minor and diminished triads in root position, C major.",
+  "presetTriadInversions": "Triad inversions",
+  "presetTriadInversionsHint": "Root position, 1st and 2nd inversions in treble clef.",
+  "presetSeventhChords": "Seventh chords",
+  "presetSeventhChordsHint": "Dominant, major and minor seventh chords with inversions.",
+  "listenChord": "Listen",
+  "revealNotes": "Show notes",
+  "hideNotes": "Hide notes",
+  "clearSelection": "Clear",
+  "nextChordAction": "Next chord",
+  "pressChordKeys": "Select the chord keys on the piano",
+  "playChordOnMidi": "Hold the chord on your MIDI keyboard.",
+  "playChordOnDevice": "Hold the chord on {name}.",
+  "@playChordOnDevice": {
+    "description": "Idle prompt when a named MIDI device is connected in chord mode.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chordProgressFeedback": "Held: {notes} ({matched}/{total})",
+  "@chordProgressFeedback": {
+    "description": "Progress feedback while building a chord.",
+    "placeholders": {
+      "notes": {
+        "type": "String"
+      },
+      "matched": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "chordWrongNotesFeedback": "Outside chord: {notes} · Try again.",
+  "@chordWrongNotesFeedback": {
+    "description": "Error feedback when notes outside the target chord are pressed.",
+    "placeholders": {
+      "notes": {
+        "type": "String"
+      }
+    }
+  },
+  "chordWrongOctaveFeedback": "Right chord tones, match the written octave and voicing.",
+  "chordWrongBassFeedback": "Right chord, place {bass} in the bass.",
+  "@chordWrongBassFeedback": {
+    "description": "Error feedback in slash-bass chord symbol mode when the lowest note does not match the bass.",
+    "placeholders": {
+      "bass": {
+        "type": "String"
+      }
+    }
+  },
+  "chordCategoryTriads": "Triads & suspended",
+  "chordCategorySevenths": "Sixths & sevenths",
+  "chordCategoryNinths": "Ninth chords",
+  "chordSus2": "Suspended 2",
+  "chordSus4": "Suspended 4",
+  "chordSixth": "Major 6",
+  "chordMinor6": "Minor 6",
+  "chordHalfDiminished7": "Half-diminished 7",
+  "chordDiminished7": "Diminished 7",
+  "chordMinorMajor7": "Minor-major 7",
+  "chordAugmented7": "Augmented 7",
+  "chordAdd9": "Add 9",
+  "chordDominant9": "Dominant 9",
+  "chordMajor9": "Major 9",
+  "chordMinor9": "Minor 9",
+  "inversionThird": "3rd inversion",
+  "chordPlayedRecognizedFeedback": "Played {chord} ({notes}) · Try again.",
+  "@chordPlayedRecognizedFeedback": {
+    "description": "Error feedback when the user plays a recognizable wrong chord.",
+    "placeholders": {
+      "chord": {
+        "type": "String"
+      },
+      "notes": {
+        "type": "String"
+      }
+    }
+  },
+  "bluetoothMidi": "Bluetooth MIDI",
+  "bluetoothMidiHint": "Connect a wireless Bluetooth MIDI keyboard.",
+  "bluetoothMidiUnavailable": "Bluetooth MIDI requires a physical iPhone or iPad.",
+  "metronome": "Metronome",
+  "startMetronome": "Start metronome",
+  "stopMetronome": "Stop metronome",
+  "metronomeTempo": "{bpm} BPM",
+  "@metronomeTempo": {
+    "description": "Formatted metronome tempo in beats per minute.",
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "tapTempo": "Tap",
+  "metronomeAccent": "Accent",
+  "metronomeAccentOff": "Off",
+  "settingsTitle": "Settings",
+  "showKeyboard": "Show keyboard",
+  "hideKeyboard": "Hide keyboard",
+  "chordWrongVoicingFeedback": "Right chord tones, match the written inversion.",
+  "modeNotesShort": "Notes",
+  "modeChordQuiz": "Quiz",
+  "modeChordsStaffShort": "Chords",
+  "modeChordsSymbolShort": "Symbols",
+  "doneAction": "Done",
+  "chordQuizPrompt": "Choose the matching chord symbol",
+  "chordQuizWrongFeedback": "{chord} · Try again.",
+  "@chordQuizWrongFeedback": {
+    "description": "Feedback when the user picks an incorrect chord symbol in Quiz mode.",
+    "placeholders": {
+      "chord": {
+        "type": "String"
+      }
+    }
+  },
+  "playPrompt": "Play note / chord",
+  "playPromptHint": "Sound each note or chord when it appears.",
+  "playAnswer": "Play answer",
+  "playAnswerHint": "Sound notes and chords when you answer.",
+  "modeEarNotes": "Ear training: notes",
+  "modeEarNotesShort": "Ear · Notes",
+  "modeEarChords": "Ear training: chords",
+  "modeEarChordsShort": "Ear · Chords",
+  "listenNote": "Listen",
+  "earNotesPrompt": "Listen and identify the note",
+  "earChordsPrompt": "Listen and identify the chord",
+  "earNotesSoundOffMessage": "To identify a note by ear, you need to turn on sound",
+  "earChordsSoundOffMessage": "To identify a chord by ear, you need to turn on sound"
 }

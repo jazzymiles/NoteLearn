@@ -65,9 +65,8 @@ void main() {
         clef: ClefType.bass,
         keySignature: -3,
         notation: NotationSystem.english,
-        lowerStaffRange: -3,
-        upperStaffRange: 3,
         advanceDelayMs: 1750,
+        includeAccidentals: true,
       );
 
       await store.save(expected);
@@ -76,17 +75,8 @@ void main() {
       expect(actual.clef, expected.clef);
       expect(actual.keySignature, expected.keySignature);
       expect(actual.notation, expected.notation);
-      expect(actual.lowerStaffRange, expected.lowerStaffRange);
-      expect(actual.upperStaffRange, expected.upperStaffRange);
       expect(actual.advanceDelayMs, expected.advanceDelayMs);
+      expect(actual.includeAccidentals, isTrue);
     },
   );
-
-  test('legacy symmetric ledger range migrates to both bounds', () async {
-    SharedPreferences.setMockInitialValues({'quiz_settings.ledgerLines': 3});
-    final settings = await QuizSettingsStore().load();
-
-    expect(settings.lowerStaffRange, -3);
-    expect(settings.upperStaffRange, 3);
-  });
 }

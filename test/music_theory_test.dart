@@ -32,13 +32,11 @@ void main() {
   });
 
   test(
-    'mixed exercises sample every selected combination with matching pitches',
+    'mixed exercises sample every selected combination within readable staff bounds',
     () {
       final settings = QuizSettings.initial().copyWith(
         clefs: [ClefType.treble, ClefType.bass, ClefType.tenor],
         keySignatures: [-7, 0, 7],
-        lowerStaffRange: -1,
-        upperStaffRange: 1,
       );
       final random = Random(42);
       final seen = <(ClefType, int)>{};
@@ -46,7 +44,8 @@ void main() {
         final note = generateRandomQuizNote(settings, random)!;
         expect(settings.clefs, contains(note.clef));
         expect(settings.keySignatures, contains(note.keySignature));
-        expect(note.staffPosition, inInclusiveRange(-2, 10));
+        final (minPos, maxPos) = staffPositionBoundsForClef(note.clef);
+        expect(note.staffPosition, inInclusiveRange(minPos, maxPos));
         expect(
           staffPositionForPitch(note.pitch, note.clef),
           note.staffPosition,
@@ -61,34 +60,58 @@ void main() {
     },
   );
 
-  test('mixed exercises skip combinations outside the calibrated keyboard', () {
-    final settings = QuizSettings.initial().copyWith(
-      clefs: [ClefType.treble, ClefType.bass],
-      keySignatures: [0, 1],
-      lowerStaffRange: 0,
-      upperStaffRange: 0,
+  test('available and default octaves cover C7 in treble and A0 in bass', () {
+    final treble = QuizSettings.initial();
+    // Treble positions -6..26 span F3..C8 (octaves 3, 4, 5, 6, 7).
+    expect(
+      availableOctavesForSettings(treble),
+      (1 << 3) | (1 << 4) | (1 << 5) | (1 << 6) | (1 << 7),
     );
+    expect(defaultOctavesForSettings(treble), (1 << 4) | (1 << 5));
+
+    final firstNotes = treble.withPreset(ExercisePreset.firstNotes);
+    expect(defaultOctavesForSettings(firstNotes), 1 << 4);
+
+    final bass = treble.withPreset(ExercisePreset.bass);
+    // Bass positions -13..14 span A0..G4 (octaves 0, 1, 2, 3, 4).
+    expect(
+      availableOctavesForSettings(bass),
+      (1 << 0) | (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4),
+    );
+    expect(defaultOctavesForSettings(bass), (1 << 2) | (1 << 3));
+
+    // Combined Treble + Bass covers all 8 octaves (A0..C8).
+    final grand = treble.copyWith(clefs: [ClefType.treble, ClefType.bass]);
+    expect(availableOctavesForSettings(grand), 0xff);
+
+    // Disjoint octave mask falls back safely to the clef's default octaves.
+    expect(resolveActiveOctaves(bass, 1 << 6), defaultOctavesForSettings(bass));
+  });
+
+  test('selected octaves constrain generated notes including C7 and A0', () {
+    final treble = QuizSettings.initial();
     final random = Random(7);
+    for (final octave in [3, 4, 5, 6, 7]) {
+      for (var i = 0; i < 60; i++) {
+        final note = generateRandomQuizNote(
+          treble,
+          random,
+          selectedOctaveMask: 1 << octave,
+        )!;
+        expect(pianoOctaveForMidi(note.pitch.midiNumber), octave);
+        expect(note.staffPosition, inInclusiveRange(-6, 26));
+      }
+    }
+    final bass = treble.withPreset(ExercisePreset.bass);
     for (var i = 0; i < 30; i++) {
       final note = generateRandomQuizNote(
-        settings,
+        bass,
         random,
-        minMidiNote: 54,
-        maxMidiNote: 54,
+        selectedOctaveMask: 1 << 0,
       )!;
-      expect(note.clef, ClefType.bass);
-      expect(note.keySignature, 1);
-      expect(note.pitch.midiNumber, 54);
+      expect(note.pitch.midiNumber, inInclusiveRange(21, 23));
+      expect(note.staffPosition, inInclusiveRange(-13, -11));
     }
-    expect(
-      generateRandomQuizNote(
-        settings,
-        random,
-        minMidiNote: 21,
-        maxMidiNote: 22,
-      ),
-      isNull,
-    );
   });
 
   test(
@@ -199,40 +222,6 @@ void main() {
         expect(pitchFromMidiNumberInKey(128, key), isNull);
       }
     });
-
-    test(
-      'any-octave feedback keeps the active key spelling near the target',
-      () {
-        const target = Pitch(letter: NoteLetter.f, octave: 4);
-        expect(
-          pitchForMidiNoteNearTarget(39, target, keySignature: -1),
-          const Pitch(letter: NoteLetter.e, octave: 4, accidental: -1),
-        );
-        const cFlat = Pitch(letter: NoteLetter.c, octave: 4, accidental: -1);
-        expect(pitchForMidiNoteNearTarget(71, cFlat, keySignature: -7), cFlat);
-      },
-    );
-  });
-
-  test('an incompatible keyboard range produces no unplayable target', () {
-    expect(
-      generateRandomQuizNote(
-        QuizSettings.initial(),
-        Random(1),
-        minMidiNote: 21,
-        maxMidiNote: 30,
-      ),
-      isNull,
-    );
-    expect(
-      generateRandomQuizNote(
-        QuizSettings.initial(),
-        Random(1),
-        minMidiNote: 61,
-        maxMidiNote: 61,
-      ),
-      isNull,
-    );
   });
 
   test('quiz advances after one second by default and supports zero delay', () {
@@ -241,24 +230,6 @@ void main() {
     expect(settings.advanceDelayMs, 1000);
     expect(settings.copyWith(advanceDelayMs: 0).advanceDelayMs, 0);
     expect(settings.copyWith(advanceDelayMs: 2000).advanceDelayMs, 2000);
-  });
-
-  test('lower and upper staff ranges are selected independently', () {
-    final random = Random(9);
-    final settings = QuizSettings.initial().copyWith(
-      lowerStaffRange: -3,
-      upperStaffRange: 3,
-    );
-    final positions = <int>{};
-
-    for (var index = 0; index < 400; index++) {
-      final note = generateRandomQuizNote(settings, random)!;
-      expect(note.staffPosition, inInclusiveRange(-6, 14));
-      positions.add(note.staffPosition);
-    }
-
-    expect(positions.any((position) => position < 0), isTrue);
-    expect(positions.any((position) => position > 8), isTrue);
   });
 
   group('key signatures', () {
@@ -328,6 +299,82 @@ void main() {
         scalePitchClassesForKeySignature(-7),
         equals({1, 3, 4, 6, 8, 10, 11}),
       );
+    });
+  });
+
+  group('chromatic accidentals mode', () {
+    test('generates sharps and flats in C major within active octaves', () {
+      final settings = QuizSettings.initial().copyWith(
+        keySignature: 0,
+        includeAccidentals: true,
+      );
+      final random = Random(99);
+      final signs = <String?>{};
+      for (var i = 0; i < 400; i++) {
+        final note = generateRandomQuizNote(
+          settings,
+          random,
+          selectedOctaveMask: 1 << 4,
+        )!;
+        expect(note.pitch.midiNumber, inInclusiveRange(60, 71));
+        expect(
+          staffPositionForPitch(note.pitch, note.clef),
+          note.staffPosition,
+        );
+        signs.add(writtenAccidental(note.pitch, note.keySignature));
+      }
+      expect(signs, containsAll([null, '♯', '♭']));
+    });
+
+    test(
+      'generates naturals, sharps and flats in sharp and flat key signatures',
+      () {
+        for (final key in [1, -1, 4, -4]) {
+          final settings = QuizSettings.initial().copyWith(
+            keySignature: key,
+            includeAccidentals: true,
+          );
+          final random = Random(17 + key);
+          final signs = <String?>{};
+          for (var i = 0; i < 500; i++) {
+            final note = generateRandomQuizNote(settings, random)!;
+            expect(note.pitch.midiNumber, inInclusiveRange(21, 108));
+            signs.add(writtenAccidental(note.pitch, note.keySignature));
+          }
+          expect(signs, containsAll([null, '♮', '♯', '♭']), reason: 'key $key');
+        }
+      },
+    );
+
+    test('stays within 88 keys even at extreme A0 and C8 octaves', () {
+      final random = Random(31);
+      final bass = QuizSettings.initial().copyWith(
+        clef: ClefType.bass,
+        keySignatures: [-7, 0, 7],
+        includeAccidentals: true,
+      );
+      for (var i = 0; i < 120; i++) {
+        final note = generateRandomQuizNote(
+          bass,
+          random,
+          selectedOctaveMask: 1 << 0,
+        )!;
+        expect(note.pitch.midiNumber, inInclusiveRange(21, 23));
+      }
+
+      final treble = QuizSettings.initial().copyWith(
+        clef: ClefType.treble,
+        keySignatures: [-7, 0, 7],
+        includeAccidentals: true,
+      );
+      for (var i = 0; i < 120; i++) {
+        final note = generateRandomQuizNote(
+          treble,
+          random,
+          selectedOctaveMask: 1 << 7,
+        )!;
+        expect(note.pitch.midiNumber, inInclusiveRange(96, 108));
+      }
     });
   });
 }

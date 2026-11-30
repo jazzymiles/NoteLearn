@@ -118,6 +118,18 @@ abstract class AppStrings {
   /// **'No playable notes in this range. Change the clef, staff range or calibration in Settings.'**
   String get noPlayableNotes;
 
+  /// No description provided for @noPlayableNotesInSelectedOctaves.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected octaves contain no notes for this exercise. Select other octaves below the keyboard or change the note range in Exercise settings.'**
+  String get noPlayableNotesInSelectedOctaves;
+
+  /// No description provided for @selectAllOctaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all octaves'**
+  String get selectAllOctaves;
+
   /// No description provided for @midiConnectionFailed.
   ///
   /// In en, this message translates to:
@@ -481,7 +493,7 @@ abstract class AppStrings {
   /// No description provided for @noteProgression.
   ///
   /// In en, this message translates to:
-  /// **'Next note'**
+  /// **'Next task'**
   String get noteProgression;
 
   /// No description provided for @automaticAdvance.
@@ -652,6 +664,12 @@ abstract class AppStrings {
   /// **'Instrument profile'**
   String get instrumentProfile;
 
+  /// No description provided for @exerciseOctaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise octaves'**
+  String get exerciseOctaves;
+
   /// No description provided for @keyboardRange.
   ///
   /// In en, this message translates to:
@@ -760,6 +778,12 @@ abstract class AppStrings {
   /// **'Graphite'**
   String get themeGraphite;
 
+  /// No description provided for @pianoKeyLabels.
+  ///
+  /// In en, this message translates to:
+  /// **'Piano key labels'**
+  String get pianoKeyLabels;
+
   /// No description provided for @keyLabelsAll.
   ///
   /// In en, this message translates to:
@@ -775,7 +799,7 @@ abstract class AppStrings {
   /// No description provided for @keyLabelsHide.
   ///
   /// In en, this message translates to:
-  /// **'Hide'**
+  /// **'Off'**
   String get keyLabelsHide;
 
   /// Feedback when the pitch class matches but the played octave is too low.
@@ -811,7 +835,7 @@ abstract class AppStrings {
   /// No description provided for @soundHint.
   ///
   /// In en, this message translates to:
-  /// **'Play piano sounds as you press the keys.'**
+  /// **'Enable built-in piano audio.'**
   String get soundHint;
 
   /// No description provided for @noAccidentals.
@@ -885,6 +909,564 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'Retry'**
   String get retryAction;
+
+  /// No description provided for @allMidiDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'All MIDI devices'**
+  String get allMidiDevices;
+
+  /// No description provided for @playOnMidi.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the note on your MIDI keyboard.'**
+  String get playOnMidi;
+
+  /// No description provided for @accidentals.
+  ///
+  /// In en, this message translates to:
+  /// **'Accidentals'**
+  String get accidentals;
+
+  /// No description provided for @accidentalsKeyOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Key signature only'**
+  String get accidentalsKeyOnly;
+
+  /// No description provided for @accidentalsChromatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Accidentals ♯ ♭ ♮'**
+  String get accidentalsChromatic;
+
+  /// Feedback when the staff letter matches but a written accidental on the note was missed.
+  ///
+  /// In en, this message translates to:
+  /// **'Played {note} · Check the accidental.'**
+  String tryAgainAccidental(String note);
+
+  /// No description provided for @exerciseFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise format'**
+  String get exerciseFormat;
+
+  /// No description provided for @modeNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Single notes'**
+  String get modeNotes;
+
+  /// No description provided for @modeChordsStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Chords · Staff'**
+  String get modeChordsStaff;
+
+  /// No description provided for @modeChordsSymbol.
+  ///
+  /// In en, this message translates to:
+  /// **'Chords · Symbols'**
+  String get modeChordsSymbol;
+
+  /// No description provided for @chordTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Chord types'**
+  String get chordTypes;
+
+  /// No description provided for @chordMajor.
+  ///
+  /// In en, this message translates to:
+  /// **'Major'**
+  String get chordMajor;
+
+  /// No description provided for @chordMinor.
+  ///
+  /// In en, this message translates to:
+  /// **'Minor'**
+  String get chordMinor;
+
+  /// No description provided for @chordDiminished.
+  ///
+  /// In en, this message translates to:
+  /// **'Diminished'**
+  String get chordDiminished;
+
+  /// No description provided for @chordAugmented.
+  ///
+  /// In en, this message translates to:
+  /// **'Augmented'**
+  String get chordAugmented;
+
+  /// No description provided for @chordDominant7.
+  ///
+  /// In en, this message translates to:
+  /// **'Dominant 7'**
+  String get chordDominant7;
+
+  /// No description provided for @chordMajor7.
+  ///
+  /// In en, this message translates to:
+  /// **'Major 7'**
+  String get chordMajor7;
+
+  /// No description provided for @chordMinor7.
+  ///
+  /// In en, this message translates to:
+  /// **'Minor 7'**
+  String get chordMinor7;
+
+  /// No description provided for @chordInversions.
+  ///
+  /// In en, this message translates to:
+  /// **'Inversions'**
+  String get chordInversions;
+
+  /// No description provided for @inversionRoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Root position'**
+  String get inversionRoot;
+
+  /// No description provided for @inversionFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'1st inversion'**
+  String get inversionFirst;
+
+  /// No description provided for @inversionSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'2nd inversion'**
+  String get inversionSecond;
+
+  /// No description provided for @voicingAnyInversion.
+  ///
+  /// In en, this message translates to:
+  /// **'Any inversion'**
+  String get voicingAnyInversion;
+
+  /// No description provided for @voicingSlashBass.
+  ///
+  /// In en, this message translates to:
+  /// **'Match bass (C/E)'**
+  String get voicingSlashBass;
+
+  /// No description provided for @presetDiatonicTriads.
+  ///
+  /// In en, this message translates to:
+  /// **'Key triads'**
+  String get presetDiatonicTriads;
+
+  /// No description provided for @presetDiatonicTriadsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Major, minor and diminished triads in root position, C major.'**
+  String get presetDiatonicTriadsHint;
+
+  /// No description provided for @presetTriadInversions.
+  ///
+  /// In en, this message translates to:
+  /// **'Triad inversions'**
+  String get presetTriadInversions;
+
+  /// No description provided for @presetTriadInversionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Root position, 1st and 2nd inversions in treble clef.'**
+  String get presetTriadInversionsHint;
+
+  /// No description provided for @presetSeventhChords.
+  ///
+  /// In en, this message translates to:
+  /// **'Seventh chords'**
+  String get presetSeventhChords;
+
+  /// No description provided for @presetSeventhChordsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Dominant, major and minor seventh chords with inversions.'**
+  String get presetSeventhChordsHint;
+
+  /// No description provided for @listenChord.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get listenChord;
+
+  /// No description provided for @revealNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show notes'**
+  String get revealNotes;
+
+  /// No description provided for @hideNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide notes'**
+  String get hideNotes;
+
+  /// No description provided for @clearSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearSelection;
+
+  /// No description provided for @nextChordAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Next chord'**
+  String get nextChordAction;
+
+  /// No description provided for @pressChordKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the chord keys on the piano'**
+  String get pressChordKeys;
+
+  /// No description provided for @playChordOnMidi.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the chord on your MIDI keyboard.'**
+  String get playChordOnMidi;
+
+  /// Idle prompt when a named MIDI device is connected in chord mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the chord on {name}.'**
+  String playChordOnDevice(String name);
+
+  /// Progress feedback while building a chord.
+  ///
+  /// In en, this message translates to:
+  /// **'Held: {notes} ({matched}/{total})'**
+  String chordProgressFeedback(String notes, int matched, int total);
+
+  /// Error feedback when notes outside the target chord are pressed.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside chord: {notes} · Try again.'**
+  String chordWrongNotesFeedback(String notes);
+
+  /// No description provided for @chordWrongOctaveFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Right chord tones, match the written octave and voicing.'**
+  String get chordWrongOctaveFeedback;
+
+  /// Error feedback in slash-bass chord symbol mode when the lowest note does not match the bass.
+  ///
+  /// In en, this message translates to:
+  /// **'Right chord, place {bass} in the bass.'**
+  String chordWrongBassFeedback(String bass);
+
+  /// No description provided for @chordCategoryTriads.
+  ///
+  /// In en, this message translates to:
+  /// **'Triads & suspended'**
+  String get chordCategoryTriads;
+
+  /// No description provided for @chordCategorySevenths.
+  ///
+  /// In en, this message translates to:
+  /// **'Sixths & sevenths'**
+  String get chordCategorySevenths;
+
+  /// No description provided for @chordCategoryNinths.
+  ///
+  /// In en, this message translates to:
+  /// **'Ninth chords'**
+  String get chordCategoryNinths;
+
+  /// No description provided for @chordSus2.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended 2'**
+  String get chordSus2;
+
+  /// No description provided for @chordSus4.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended 4'**
+  String get chordSus4;
+
+  /// No description provided for @chordSixth.
+  ///
+  /// In en, this message translates to:
+  /// **'Major 6'**
+  String get chordSixth;
+
+  /// No description provided for @chordMinor6.
+  ///
+  /// In en, this message translates to:
+  /// **'Minor 6'**
+  String get chordMinor6;
+
+  /// No description provided for @chordHalfDiminished7.
+  ///
+  /// In en, this message translates to:
+  /// **'Half-diminished 7'**
+  String get chordHalfDiminished7;
+
+  /// No description provided for @chordDiminished7.
+  ///
+  /// In en, this message translates to:
+  /// **'Diminished 7'**
+  String get chordDiminished7;
+
+  /// No description provided for @chordMinorMajor7.
+  ///
+  /// In en, this message translates to:
+  /// **'Minor-major 7'**
+  String get chordMinorMajor7;
+
+  /// No description provided for @chordAugmented7.
+  ///
+  /// In en, this message translates to:
+  /// **'Augmented 7'**
+  String get chordAugmented7;
+
+  /// No description provided for @chordAdd9.
+  ///
+  /// In en, this message translates to:
+  /// **'Add 9'**
+  String get chordAdd9;
+
+  /// No description provided for @chordDominant9.
+  ///
+  /// In en, this message translates to:
+  /// **'Dominant 9'**
+  String get chordDominant9;
+
+  /// No description provided for @chordMajor9.
+  ///
+  /// In en, this message translates to:
+  /// **'Major 9'**
+  String get chordMajor9;
+
+  /// No description provided for @chordMinor9.
+  ///
+  /// In en, this message translates to:
+  /// **'Minor 9'**
+  String get chordMinor9;
+
+  /// No description provided for @inversionThird.
+  ///
+  /// In en, this message translates to:
+  /// **'3rd inversion'**
+  String get inversionThird;
+
+  /// Error feedback when the user plays a recognizable wrong chord.
+  ///
+  /// In en, this message translates to:
+  /// **'Played {chord} ({notes}) · Try again.'**
+  String chordPlayedRecognizedFeedback(String chord, String notes);
+
+  /// No description provided for @bluetoothMidi.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth MIDI'**
+  String get bluetoothMidi;
+
+  /// No description provided for @bluetoothMidiHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect a wireless Bluetooth MIDI keyboard.'**
+  String get bluetoothMidiHint;
+
+  /// No description provided for @bluetoothMidiUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth MIDI requires a physical iPhone or iPad.'**
+  String get bluetoothMidiUnavailable;
+
+  /// No description provided for @metronome.
+  ///
+  /// In en, this message translates to:
+  /// **'Metronome'**
+  String get metronome;
+
+  /// No description provided for @startMetronome.
+  ///
+  /// In en, this message translates to:
+  /// **'Start metronome'**
+  String get startMetronome;
+
+  /// No description provided for @stopMetronome.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop metronome'**
+  String get stopMetronome;
+
+  /// Formatted metronome tempo in beats per minute.
+  ///
+  /// In en, this message translates to:
+  /// **'{bpm} BPM'**
+  String metronomeTempo(int bpm);
+
+  /// No description provided for @tapTempo.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap'**
+  String get tapTempo;
+
+  /// No description provided for @metronomeAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent'**
+  String get metronomeAccent;
+
+  /// No description provided for @metronomeAccentOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get metronomeAccentOff;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @showKeyboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Show keyboard'**
+  String get showKeyboard;
+
+  /// No description provided for @hideKeyboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide keyboard'**
+  String get hideKeyboard;
+
+  /// No description provided for @chordWrongVoicingFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Right chord tones, match the written inversion.'**
+  String get chordWrongVoicingFeedback;
+
+  /// No description provided for @modeNotesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get modeNotesShort;
+
+  /// No description provided for @modeChordQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz'**
+  String get modeChordQuiz;
+
+  /// No description provided for @modeChordsStaffShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Chords'**
+  String get modeChordsStaffShort;
+
+  /// No description provided for @modeChordsSymbolShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbols'**
+  String get modeChordsSymbolShort;
+
+  /// No description provided for @doneAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get doneAction;
+
+  /// No description provided for @chordQuizPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the matching chord symbol'**
+  String get chordQuizPrompt;
+
+  /// Feedback when the user picks an incorrect chord symbol in Quiz mode.
+  ///
+  /// In en, this message translates to:
+  /// **'{chord} · Try again.'**
+  String chordQuizWrongFeedback(String chord);
+
+  /// No description provided for @playPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Play note / chord'**
+  String get playPrompt;
+
+  /// No description provided for @playPromptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound each note or chord when it appears.'**
+  String get playPromptHint;
+
+  /// No description provided for @playAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Play answer'**
+  String get playAnswer;
+
+  /// No description provided for @playAnswerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound notes and chords when you answer.'**
+  String get playAnswerHint;
+
+  /// No description provided for @modeEarNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Ear training: notes'**
+  String get modeEarNotes;
+
+  /// No description provided for @modeEarNotesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Ear · Notes'**
+  String get modeEarNotesShort;
+
+  /// No description provided for @modeEarChords.
+  ///
+  /// In en, this message translates to:
+  /// **'Ear training: chords'**
+  String get modeEarChords;
+
+  /// No description provided for @modeEarChordsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Ear · Chords'**
+  String get modeEarChordsShort;
+
+  /// No description provided for @listenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get listenNote;
+
+  /// No description provided for @earNotesPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen and identify the note'**
+  String get earNotesPrompt;
+
+  /// No description provided for @earChordsPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen and identify the chord'**
+  String get earChordsPrompt;
+
+  /// No description provided for @earNotesSoundOffMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'To identify a note by ear, you need to turn on sound'**
+  String get earNotesSoundOffMessage;
+
+  /// No description provided for @earChordsSoundOffMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'To identify a chord by ear, you need to turn on sound'**
+  String get earChordsSoundOffMessage;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

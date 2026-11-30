@@ -18,6 +18,13 @@ class AppStringsRu extends AppStrings {
       'В выбранном диапазоне нет доступных нот. Измените ключ, диапазон стана или калибровку в настройках.';
 
   @override
+  String get noPlayableNotesInSelectedOctaves =>
+      'В выбранных октавах нет нот для этого упражнения. Выберите другие октавы под клавиатурой или измените диапазон нот в настройках упражнения.';
+
+  @override
+  String get selectAllOctaves => 'Выбрать все октавы';
+
+  @override
   String get midiConnectionFailed =>
       'Не удалось подключить MIDI. Доступна экранная клавиатура.';
 
@@ -219,7 +226,7 @@ class AppStringsRu extends AppStrings {
   String get startExercise => 'Начать упражнение';
 
   @override
-  String get noteProgression => 'Следующая нота';
+  String get noteProgression => 'Следующее задание';
 
   @override
   String get automaticAdvance => 'Автоматически';
@@ -322,6 +329,9 @@ class AppStringsRu extends AppStrings {
   String get instrumentProfile => 'Профиль инструмента';
 
   @override
+  String get exerciseOctaves => 'Октавы упражнения';
+
+  @override
   String get keyboardRange => 'Диапазон клавиатуры';
 
   @override
@@ -380,6 +390,9 @@ class AppStringsRu extends AppStrings {
   String get themeGraphite => 'Графит';
 
   @override
+  String get pianoKeyLabels => 'Подписи клавиш пианино';
+
+  @override
   String get keyLabelsAll => 'Все';
 
   @override
@@ -410,7 +423,7 @@ class AppStringsRu extends AppStrings {
   String get openExerciseSettings => 'Все настройки упражнения…';
 
   @override
-  String get soundHint => 'Озвучивать сыгранные ноты.';
+  String get soundHint => 'Включить звук встроенного пианино.';
 
   @override
   String get noAccidentals => 'Без знаков';
@@ -450,4 +463,307 @@ class AppStringsRu extends AppStrings {
 
   @override
   String get retryAction => 'Повторить';
+
+  @override
+  String get allMidiDevices => 'Все MIDI-устройства';
+
+  @override
+  String get playOnMidi => 'Сыграйте ноту на MIDI-клавиатуре.';
+
+  @override
+  String get accidentals => 'Знаки альтерации';
+
+  @override
+  String get accidentalsKeyOnly => 'Только при ключе';
+
+  @override
+  String get accidentalsChromatic => 'Случайные ♯ ♭ ♮';
+
+  @override
+  String tryAgainAccidental(String note) {
+    return 'Сыграно $note · Проверьте знак альтерации.';
+  }
+
+  @override
+  String get exerciseFormat => 'Формат задания';
+
+  @override
+  String get modeNotes => 'Ноты';
+
+  @override
+  String get modeChordsStaff => 'Аккорды · Стан';
+
+  @override
+  String get modeChordsSymbol => 'Аккорды · Символ';
+
+  @override
+  String get chordTypes => 'Виды аккордов';
+
+  @override
+  String get chordMajor => 'Мажор';
+
+  @override
+  String get chordMinor => 'Минор';
+
+  @override
+  String get chordDiminished => 'Уменьшённый';
+
+  @override
+  String get chordAugmented => 'Увеличенный';
+
+  @override
+  String get chordDominant7 => 'Доминантсепт';
+
+  @override
+  String get chordMajor7 => 'Большой маж. 7';
+
+  @override
+  String get chordMinor7 => 'Малый мин. 7';
+
+  @override
+  String get chordInversions => 'Обращения';
+
+  @override
+  String get inversionRoot => 'Основной вид';
+
+  @override
+  String get inversionFirst => '1-е обращение';
+
+  @override
+  String get inversionSecond => '2-е обращение';
+
+  @override
+  String get voicingAnyInversion => 'Любое обращение';
+
+  @override
+  String get voicingSlashBass => 'Учитывать бас (C/E)';
+
+  @override
+  String get presetDiatonicTriads => 'Трезвучия лада';
+
+  @override
+  String get presetDiatonicTriadsHint =>
+      'Мажорные, минорные и уменьшённые трезвучия в До мажоре, основной вид.';
+
+  @override
+  String get presetTriadInversions => 'Обращения трезвучий';
+
+  @override
+  String get presetTriadInversionsHint =>
+      'Основной вид, секстаккорды и квартсекстаккорды в скрипичном ключе.';
+
+  @override
+  String get presetSeventhChords => 'Септаккорды';
+
+  @override
+  String get presetSeventhChordsHint =>
+      'Доминантовые, большие мажорные и минорные септаккорды с обращениями.';
+
+  @override
+  String get listenChord => 'Прослушать';
+
+  @override
+  String get revealNotes => 'Показать ноты';
+
+  @override
+  String get hideNotes => 'Скрыть ноты';
+
+  @override
+  String get clearSelection => 'Сбросить';
+
+  @override
+  String get nextChordAction => 'Следующий аккорд';
+
+  @override
+  String get pressChordKeys => 'Соберите аккорд кликами на пианино';
+
+  @override
+  String get playChordOnMidi => 'Зажмите аккорд на MIDI-клавиатуре.';
+
+  @override
+  String playChordOnDevice(String name) {
+    return 'Зажмите аккорд на $name.';
+  }
+
+  @override
+  String chordProgressFeedback(String notes, int matched, int total) {
+    return 'Нажато: $notes ($matched/$total)';
+  }
+
+  @override
+  String chordWrongNotesFeedback(String notes) {
+    return 'Мимо аккорда: $notes · Попробуйте ещё.';
+  }
+
+  @override
+  String get chordWrongOctaveFeedback =>
+      'Верные ноты аккорда, сыграйте в написанной октаве и обращении.';
+
+  @override
+  String chordWrongBassFeedback(String bass) {
+    return 'Верный состав, но в басу должна быть нота $bass.';
+  }
+
+  @override
+  String get chordCategoryTriads => 'Трезвучия и sus';
+
+  @override
+  String get chordCategorySevenths => 'Секстаккорды и септаккорды';
+
+  @override
+  String get chordCategoryNinths => 'Нонаккорды';
+
+  @override
+  String get chordSus2 => 'Задержанный 2';
+
+  @override
+  String get chordSus4 => 'Задержанный 4';
+
+  @override
+  String get chordSixth => 'Мажорный 6';
+
+  @override
+  String get chordMinor6 => 'Минорный 6';
+
+  @override
+  String get chordHalfDiminished7 => 'Полууменьшённый 7';
+
+  @override
+  String get chordDiminished7 => 'Уменьшённый 7';
+
+  @override
+  String get chordMinorMajor7 => 'Большой мин. 7';
+
+  @override
+  String get chordAugmented7 => 'Увеличенный 7';
+
+  @override
+  String get chordAdd9 => 'С ноной (add9)';
+
+  @override
+  String get chordDominant9 => 'Доминантовый 9';
+
+  @override
+  String get chordMajor9 => 'Большой маж. 9';
+
+  @override
+  String get chordMinor9 => 'Минорный 9';
+
+  @override
+  String get inversionThird => '3-е обращение';
+
+  @override
+  String chordPlayedRecognizedFeedback(String chord, String notes) {
+    return 'Сыграно: $chord ($notes) · Попробуйте ещё.';
+  }
+
+  @override
+  String get bluetoothMidi => 'Bluetooth MIDI';
+
+  @override
+  String get bluetoothMidiHint => 'Подключить беспроводное MIDI-пианино.';
+
+  @override
+  String get bluetoothMidiUnavailable =>
+      'Bluetooth MIDI доступен на физическом iPhone или iPad.';
+
+  @override
+  String get metronome => 'Метроном';
+
+  @override
+  String get startMetronome => 'Включить метроном';
+
+  @override
+  String get stopMetronome => 'Остановить метроном';
+
+  @override
+  String metronomeTempo(int bpm) {
+    return '$bpm BPM';
+  }
+
+  @override
+  String get tapTempo => 'Темп';
+
+  @override
+  String get metronomeAccent => 'Сильная доля';
+
+  @override
+  String get metronomeAccentOff => 'Выкл';
+
+  @override
+  String get settingsTitle => 'Настройки';
+
+  @override
+  String get showKeyboard => 'Показать клавиатуру';
+
+  @override
+  String get hideKeyboard => 'Скрыть клавиатуру';
+
+  @override
+  String get chordWrongVoicingFeedback =>
+      'Верные ноты аккорда, сыграйте в написанном обращении.';
+
+  @override
+  String get modeNotesShort => 'Ноты';
+
+  @override
+  String get modeChordQuiz => 'Квиз';
+
+  @override
+  String get modeChordsStaffShort => 'Аккорды';
+
+  @override
+  String get modeChordsSymbolShort => 'Символы';
+
+  @override
+  String get doneAction => 'Готово';
+
+  @override
+  String get chordQuizPrompt => 'Выберите верное обозначение аккорда';
+
+  @override
+  String chordQuizWrongFeedback(String chord) {
+    return '$chord · Попробуйте ещё.';
+  }
+
+  @override
+  String get playPrompt => 'Проигрывать ноту / аккорд';
+
+  @override
+  String get playPromptHint => 'Озвучивать ноту или аккорд при появлении.';
+
+  @override
+  String get playAnswer => 'Проигрывать ответ';
+
+  @override
+  String get playAnswerHint => 'Озвучивать нажатые ноты и выбранные аккорды.';
+
+  @override
+  String get modeEarNotes => 'На слух: ноты';
+
+  @override
+  String get modeEarNotesShort => 'Слух · Ноты';
+
+  @override
+  String get modeEarChords => 'На слух: аккорды';
+
+  @override
+  String get modeEarChordsShort => 'Слух · Аккорды';
+
+  @override
+  String get listenNote => 'Прослушать';
+
+  @override
+  String get earNotesPrompt => 'Прослушайте и определите ноту';
+
+  @override
+  String get earChordsPrompt => 'Прослушайте и определите аккорд';
+
+  @override
+  String get earNotesSoundOffMessage =>
+      'Чтобы определить ноту на слух, вам надо включить звук';
+
+  @override
+  String get earChordsSoundOffMessage =>
+      'Чтобы определить аккорд на слух, вам надо включить звук';
 }

@@ -4,12 +4,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:notelearn/main.dart';
 import 'package:notelearn/src/app_preferences.dart';
+import 'package:notelearn/src/music_theory.dart';
 import 'package:notelearn/src/staff_painter.dart';
 
-Future<void> bootStudio(WidgetTester tester, Size size, String locale) async {
-  SharedPreferences.setMockInitialValues({
+Future<void> bootStudio(
+  WidgetTester tester,
+  Size size,
+  String locale, {
+  Map<String, Object> preferences = const {
     'app_preferences.soundEnabled': false,
-  });
+  },
+}) async {
+  SharedPreferences.setMockInitialValues(preferences);
   appThemeVariant.value = AppThemeVariant.coral;
   tester.binding.platformDispatcher.localesTestValue = [Locale(locale)];
   await tester.binding.setSurfaceSize(size);
@@ -48,6 +54,28 @@ Future<void> bootStudio(WidgetTester tester, Size size, String locale) async {
 }
 
 void main() {
+  testWidgets('first launch and relaunch open directly into Practice', (
+    tester,
+  ) async {
+    await bootStudio(tester, const Size(1280, 720), 'en', preferences: {});
+    final revealNote = find.byKey(const ValueKey('reveal-note'));
+    expect(revealNote.hitTestable(), findsOneWidget);
+    expect(ModalRoute.isCurrentOf(tester.element(revealNote)), isTrue);
+
+    await tester.tap(find.byKey(const ValueKey('studio-sound')));
+    await tester.tap(find.byKey(const ValueKey('nav-appearance')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('settings-appearance')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const NoteLearnApp());
+    await tester.pumpAndSettle();
+
+    expect(revealNote.hitTestable(), findsOneWidget);
+    expect(ModalRoute.isCurrentOf(tester.element(revealNote)), isTrue);
+    expect(find.byTooltip('Enable sound'), findsOneWidget);
+  });
+
   for (final locale in ['en', 'ru', 'es', 'de', 'fr', 'it']) {
     for (final size in const [
       Size(800, 600),
@@ -96,11 +124,13 @@ void main() {
     final original = painter().note;
     await tester.tap(find.byKey(const ValueKey('reveal-note')));
     await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('target-note-name')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('nav-exercise')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('nav-practice')));
     await tester.pumpAndSettle();
     expect(painter().note, same(original));
+    expect(find.byKey(const ValueKey('target-note-name')), findsOneWidget);
     expect(find.byTooltip('Hide note'), findsOneWidget);
   });
 
@@ -153,56 +183,92 @@ void main() {
   });
 
   testWidgets(
-    'horizontal shell, inline popovers, key label modes and Dark Rose work',
+    'horizontal shell and inline controls navigate to Instrument and Dark Rose appearance',
     (tester) async {
       await bootStudio(tester, const Size(1280, 720), 'en');
       expect(find.byKey(const ValueKey('studio-topbar')), findsOneWidget);
       expect(find.byKey(const ValueKey('studio-statusbar')), findsOneWidget);
       expect(find.byKey(const ValueKey('studio-sidebar')), findsNothing);
 
-      // Inline clef popover toggles bass clef without leaving Practice.
       await tester.tap(find.byKey(const ValueKey('practice-clef')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('quick-clef-bass')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('practice-staff')), findsOneWidget);
       expect(find.text('+1'), findsOneWidget);
-      // Close popover via status bar navigation to Instrument, then return.
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('source-status')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('settings-instrument')), findsOneWidget);
 
-      // Switch to Dark Rose theme on Appearance page.
       await tester.tap(find.byKey(const ValueKey('nav-appearance')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('theme-darkRose')));
       await tester.pumpAndSettle();
       expect(appThemeVariant.value, AppThemeVariant.darkRose);
 
-      // Return to Practice and switch piano key labels to C-only and Hide.
-      await tester.tap(find.byKey(const ValueKey('nav-practice')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('key-labels-cOnly')));
-      await tester.pumpAndSettle();
-      expect(
-        (await SharedPreferences.getInstance()).getString(
-          'app_preferences.keyLabelMode',
-        ),
-        'cOnly',
-      );
-      await tester.tap(find.byKey(const ValueKey('key-labels-none')));
-      await tester.pumpAndSettle();
-      expect(
-        (await SharedPreferences.getInstance()).getString(
-          'app_preferences.keyLabelMode',
-        ),
-        'none',
-      );
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('Appearance controls visible piano key names', (tester) async {
+    await bootStudio(
+      tester,
+      const Size(1280, 720),
+      'en',
+      preferences: {
+        'app_preferences.keyLabelMode': 'none',
+        'app_preferences.selectedOctaveMask': 1 << 4,
+        'app_preferences.soundEnabled': false,
+        'quiz_settings.notation': 'english',
+      },
+    );
+
+    List<String?> visibleLabels(int midi) {
+      final key = find.byKey(ValueKey('piano-key-$midi'));
+      expect(key, findsOneWidget);
+      return tester
+          .widgetList<Text>(
+            find.descendant(of: key, matching: find.byType(Text)),
+          )
+          .map((text) => text.data)
+          .toList();
+    }
+
+    expect(visibleLabels(60), isEmpty);
+    for (final mode in [
+      PianoKeyLabelMode.all,
+      PianoKeyLabelMode.cOnly,
+      PianoKeyLabelMode.none,
+    ]) {
+      await tester.tap(find.byKey(const ValueKey('nav-appearance')));
+      await tester.pumpAndSettle();
+      final option = find.byKey(ValueKey('key-labels-${mode.name}'));
+      await tester.ensureVisible(option);
+      await tester.tap(option);
+      await tester.pumpAndSettle();
+      expect(tester.widget<ChoiceChip>(option).selected, isTrue);
+      expect((await AppPreferencesStore().load()).keyLabelMode, mode);
+      await tester.tap(find.byKey(const ValueKey('nav-practice')));
+      await tester.pumpAndSettle();
+
+      expect(
+        visibleLabels(60),
+        mode == PianoKeyLabelMode.none ? isEmpty : ['C4'],
+      );
+      expect(
+        visibleLabels(61),
+        mode == PianoKeyLabelMode.all ? ['C♯'] : isEmpty,
+      );
+      expect(
+        visibleLabels(62),
+        mode == PianoKeyLabelMode.all ? ['D'] : isEmpty,
+      );
+      final c = find.byKey(const ValueKey('piano-key-60'));
+      expect(tester.getSemantics(c).label, 'C4');
+    }
+  });
 
   testWidgets(
     'non-spoiling error diagnostics distinguish octave and key signature misses',
@@ -212,9 +278,7 @@ void main() {
         'quiz_settings.notation': 'english',
         'quiz_settings.keySignature': 1,
         'quiz_settings.keySignatures': ['1'],
-        'midi_keyboard_profile.101.mode': 'calibratedRange',
-        'midi_keyboard_profile.101.min': 66,
-        'midi_keyboard_profile.101.max': 66,
+        'quiz_settings.autoAdvance': false,
       });
       tester.binding.platformDispatcher.localesTestValue = const [Locale('en')];
       await tester.binding.setSurfaceSize(const Size(1280, 720));
@@ -267,19 +331,91 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      // Target is F#4 (MIDI 66) in G major. Playing F#3 (54) -> octave hint.
-      await emitMidi(54);
+      final painter =
+          tester
+                  .widget<CustomPaint>(
+                    find.byKey(const ValueKey('practice-staff')),
+                  )
+                  .painter!
+              as StaffPainter;
+      final target = painter.note!.pitch;
+
+      // Play the target pitch one octave lower -> octave hint.
+      await emitMidi(target.midiNumber - 12);
       expect(
-        tester.widget<Text>(find.byKey(const ValueKey('practice-feedback'))).data,
+        tester
+            .widget<Text>(find.byKey(const ValueKey('practice-feedback')))
+            .data,
         contains('Right note, play higher'),
       );
 
-      // Playing F4 natural (65) -> key-signature accidental hint.
-      await emitMidi(65);
-      expect(
-        tester.widget<Text>(find.byKey(const ValueKey('practice-feedback'))).data,
-        contains('Check the key signature'),
+      // Force an F#4 target in G major by stepping until F# appears, or test
+      // playing F4 natural when target is F# in G major.
+      for (var i = 0; i < 40; i++) {
+        final current =
+            (tester
+                        .widget<CustomPaint>(
+                          find.byKey(const ValueKey('practice-staff')),
+                        )
+                        .painter!
+                    as StaffPainter)
+                .note!
+                .pitch;
+        if (current.pitchClass == 6) {
+          await emitMidi(current.midiNumber - 1);
+          expect(
+            tester
+                .widget<Text>(find.byKey(const ValueKey('practice-feedback')))
+                .data,
+            contains('Check the key signature'),
+          );
+          break;
+        }
+        await tester.tap(find.byKey(const ValueKey('next-note')));
+        await tester.pumpAndSettle();
+      }
+
+      // Enable chromatic accidentals and verify missing a written accidental
+      // points to the note accidental rather than the key signature.
+      await tester.tap(find.byKey(const ValueKey('nav-exercise')));
+      await tester.pumpAndSettle();
+      final chromaticOption = find.byKey(
+        const ValueKey('accidentals-chromatic'),
       );
+      await tester.ensureVisible(chromaticOption);
+      await tester.tap(chromaticOption);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('nav-practice')));
+      await tester.pumpAndSettle();
+
+      var checkedWrittenAccidental = false;
+      for (var i = 0; i < 60; i++) {
+        final painter =
+            tester
+                    .widget<CustomPaint>(
+                      find.byKey(const ValueKey('practice-staff')),
+                    )
+                    .painter!
+                as StaffPainter;
+        final note = painter.note!;
+        final sign = writtenAccidental(note.pitch, note.keySignature);
+        if (sign == '♮') {
+          // In G major (F♯ in key signature), F♮ has written '♮'; playing F♯
+          // has pressedPitch F♯ (same letter F, wrong accidental).
+          await emitMidi(note.pitch.midiNumber + 1);
+          expect(
+            tester
+                .widget<Text>(find.byKey(const ValueKey('practice-feedback')))
+                .data,
+            contains('Check the accidental'),
+          );
+          checkedWrittenAccidental = true;
+          break;
+        }
+        await tester.tap(find.byKey(const ValueKey('next-note')));
+        await tester.pumpAndSettle();
+      }
+      expect(checkedWrittenAccidental, isTrue);
     },
   );
 }

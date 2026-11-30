@@ -18,6 +18,13 @@ class AppStringsDe extends AppStrings {
       'In diesem Bereich sind keine Noten spielbar. Ändere den Schlüssel, den Notenbereich oder die Kalibrierung in den Einstellungen.';
 
   @override
+  String get noPlayableNotesInSelectedOctaves =>
+      'In den ausgewählten Oktaven liegen keine Noten für diese Übung. Wähle unter der Klaviatur andere Oktaven oder ändere den Tonumfang in den Übungseinstellungen.';
+
+  @override
+  String get selectAllOctaves => 'Alle Oktaven auswählen';
+
+  @override
   String get midiConnectionFailed =>
       'MIDI-Verbindung fehlgeschlagen. Die Bildschirmklaviatur ist verfügbar.';
 
@@ -222,7 +229,7 @@ class AppStringsDe extends AppStrings {
   String get startExercise => 'Übung starten';
 
   @override
-  String get noteProgression => 'Nächste Note';
+  String get noteProgression => 'Nächste Aufgabe';
 
   @override
   String get automaticAdvance => 'Automatisch';
@@ -323,6 +330,9 @@ class AppStringsDe extends AppStrings {
   String get instrumentProfile => 'Instrumentenprofil';
 
   @override
+  String get exerciseOctaves => 'Oktaven der Übung';
+
+  @override
   String get keyboardRange => 'Tonumfang der Klaviatur';
 
   @override
@@ -379,6 +389,9 @@ class AppStringsDe extends AppStrings {
 
   @override
   String get themeGraphite => 'Graphit';
+
+  @override
+  String get pianoKeyLabels => 'Beschriftung der Klaviertasten';
 
   @override
   String get keyLabelsAll => 'Alle';
@@ -451,4 +464,310 @@ class AppStringsDe extends AppStrings {
 
   @override
   String get retryAction => 'Erneut versuchen';
+
+  @override
+  String get allMidiDevices => 'Alle MIDI-Geräte';
+
+  @override
+  String get playOnMidi => 'Spiele die Note auf dem MIDI-Keyboard.';
+
+  @override
+  String get accidentals => 'Versetzungszeichen';
+
+  @override
+  String get accidentalsKeyOnly => 'Nur Vorzeichen';
+
+  @override
+  String get accidentalsChromatic => 'Mit ♯ ♭ ♮';
+
+  @override
+  String tryAgainAccidental(String note) {
+    return 'Gespielt: $note · Versetzungszeichen beachten.';
+  }
+
+  @override
+  String get exerciseFormat => 'Übungsformat';
+
+  @override
+  String get modeNotes => 'Einzelnoten';
+
+  @override
+  String get modeChordsStaff => 'Akkorde · Noten';
+
+  @override
+  String get modeChordsSymbol => 'Akkorde · Symbole';
+
+  @override
+  String get chordTypes => 'Akkordtypen';
+
+  @override
+  String get chordMajor => 'Dur';
+
+  @override
+  String get chordMinor => 'Moll';
+
+  @override
+  String get chordDiminished => 'Vermindert';
+
+  @override
+  String get chordAugmented => 'Übermäßig';
+
+  @override
+  String get chordDominant7 => 'Dominant 7';
+
+  @override
+  String get chordMajor7 => 'Major 7';
+
+  @override
+  String get chordMinor7 => 'Moll 7';
+
+  @override
+  String get chordInversions => 'Umkehrungen';
+
+  @override
+  String get inversionRoot => 'Grundstellung';
+
+  @override
+  String get inversionFirst => '1. Umkehrung';
+
+  @override
+  String get inversionSecond => '2. Umkehrung';
+
+  @override
+  String get voicingAnyInversion => 'Beliebige Lage';
+
+  @override
+  String get voicingSlashBass => 'Bass beachten (C/E)';
+
+  @override
+  String get presetDiatonicTriads => 'Stufendreiklänge';
+
+  @override
+  String get presetDiatonicTriadsHint =>
+      'Dur-, Moll- und verminderte Dreiklänge in Grundstellung, C-Dur.';
+
+  @override
+  String get presetTriadInversions => 'Dreiklangsumkehrungen';
+
+  @override
+  String get presetTriadInversionsHint =>
+      'Grundstellung, Sext- und Quartsextakkorde im Violinschlüssel.';
+
+  @override
+  String get presetSeventhChords => 'Septakkorde';
+
+  @override
+  String get presetSeventhChordsHint =>
+      'Dominant-, Major- und Mollseptakkorde mit Umkehrungen.';
+
+  @override
+  String get listenChord => 'Anhören';
+
+  @override
+  String get revealNotes => 'Noten zeigen';
+
+  @override
+  String get hideNotes => 'Noten ausblenden';
+
+  @override
+  String get clearSelection => 'Löschen';
+
+  @override
+  String get nextChordAction => 'Nächster Akkord';
+
+  @override
+  String get pressChordKeys => 'Wähle die Akkordtöne auf dem Klavier';
+
+  @override
+  String get playChordOnMidi => 'Halte den Akkord auf dem MIDI-Keyboard.';
+
+  @override
+  String playChordOnDevice(String name) {
+    return 'Halte den Akkord auf $name.';
+  }
+
+  @override
+  String chordProgressFeedback(String notes, int matched, int total) {
+    return 'Gehalten: $notes ($matched/$total)';
+  }
+
+  @override
+  String chordWrongNotesFeedback(String notes) {
+    return 'Nicht im Akkord: $notes · Noch einmal.';
+  }
+
+  @override
+  String get chordWrongOctaveFeedback =>
+      'Richtige Akkordtöne, spiele die notierte Oktave und Lage.';
+
+  @override
+  String chordWrongBassFeedback(String bass) {
+    return 'Richtiger Akkord, spiele $bass im Bass.';
+  }
+
+  @override
+  String get chordCategoryTriads => 'Dreiklänge & Sus';
+
+  @override
+  String get chordCategorySevenths => 'Sext- & Septakkorde';
+
+  @override
+  String get chordCategoryNinths => 'Nonenakkorde';
+
+  @override
+  String get chordSus2 => 'Sus 2';
+
+  @override
+  String get chordSus4 => 'Sus 4';
+
+  @override
+  String get chordSixth => 'Dur 6';
+
+  @override
+  String get chordMinor6 => 'Moll 6';
+
+  @override
+  String get chordHalfDiminished7 => 'Halbvermindert 7';
+
+  @override
+  String get chordDiminished7 => 'Vermindert 7';
+
+  @override
+  String get chordMinorMajor7 => 'Moll-Major 7';
+
+  @override
+  String get chordAugmented7 => 'Übermäßig 7';
+
+  @override
+  String get chordAdd9 => 'Add 9';
+
+  @override
+  String get chordDominant9 => 'Dominant 9';
+
+  @override
+  String get chordMajor9 => 'Major 9';
+
+  @override
+  String get chordMinor9 => 'Moll 9';
+
+  @override
+  String get inversionThird => '3. Umkehrung';
+
+  @override
+  String chordPlayedRecognizedFeedback(String chord, String notes) {
+    return 'Gespielt: $chord ($notes) · Noch einmal.';
+  }
+
+  @override
+  String get bluetoothMidi => 'Bluetooth MIDI';
+
+  @override
+  String get bluetoothMidiHint =>
+      'Kabelloses Bluetooth-MIDI-Keyboard verbinden.';
+
+  @override
+  String get bluetoothMidiUnavailable =>
+      'Bluetooth MIDI erfordert ein physisches iPhone oder iPad.';
+
+  @override
+  String get metronome => 'Metronom';
+
+  @override
+  String get startMetronome => 'Metronom starten';
+
+  @override
+  String get stopMetronome => 'Metronom stoppen';
+
+  @override
+  String metronomeTempo(int bpm) {
+    return '$bpm BPM';
+  }
+
+  @override
+  String get tapTempo => 'Tap';
+
+  @override
+  String get metronomeAccent => 'Betonung';
+
+  @override
+  String get metronomeAccentOff => 'Aus';
+
+  @override
+  String get settingsTitle => 'Einstellungen';
+
+  @override
+  String get showKeyboard => 'Tastatur einblenden';
+
+  @override
+  String get hideKeyboard => 'Tastatur ausblenden';
+
+  @override
+  String get chordWrongVoicingFeedback =>
+      'Richtige Akkordtöne, spiele die notierte Umkehrung.';
+
+  @override
+  String get modeNotesShort => 'Noten';
+
+  @override
+  String get modeChordQuiz => 'Quiz';
+
+  @override
+  String get modeChordsStaffShort => 'Akkorde';
+
+  @override
+  String get modeChordsSymbolShort => 'Symbole';
+
+  @override
+  String get doneAction => 'Fertig';
+
+  @override
+  String get chordQuizPrompt => 'Wähle das passende Akkordsymbol';
+
+  @override
+  String chordQuizWrongFeedback(String chord) {
+    return '$chord · Noch einmal.';
+  }
+
+  @override
+  String get playPrompt => 'Note / Akkord abspielen';
+
+  @override
+  String get playPromptHint =>
+      'Neue Noten oder Akkorde beim Erscheinen abspielen.';
+
+  @override
+  String get playAnswer => 'Antwort abspielen';
+
+  @override
+  String get playAnswerHint =>
+      'Gespielte Noten und gewählte Akkorde wiedergeben.';
+
+  @override
+  String get modeEarNotes => 'Gehörbildung: Noten';
+
+  @override
+  String get modeEarNotesShort => 'Gehör · Noten';
+
+  @override
+  String get modeEarChords => 'Gehörbildung: Akkorde';
+
+  @override
+  String get modeEarChordsShort => 'Gehör · Akkorde';
+
+  @override
+  String get listenNote => 'Anhören';
+
+  @override
+  String get earNotesPrompt => 'Höre zu und bestimme die Note';
+
+  @override
+  String get earChordsPrompt => 'Höre zu und bestimme den Akkord';
+
+  @override
+  String get earNotesSoundOffMessage =>
+      'Um eine Note nach Gehör zu bestimmen, musst du den Ton einschalten';
+
+  @override
+  String get earChordsSoundOffMessage =>
+      'Um einen Akkord nach Gehör zu bestimmen, musst du den Ton einschalten';
 }

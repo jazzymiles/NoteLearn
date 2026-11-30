@@ -112,22 +112,25 @@ void main() {
     );
   });
 
-  test('bundled piano soundfont and CC0 license are packaged cleanly', () async {
-    final sf2 = await rootBundle.load('assets/soundfonts/UprightPianoKW.sf2');
-    expect(sf2.lengthInBytes, greaterThan(1024 * 1024));
-    final header = String.fromCharCodes(sf2.buffer.asUint8List(0, 12));
-    expect(header.substring(0, 4), 'RIFF');
-    expect(header.substring(8, 12), 'sfbk');
+  test(
+    'bundled piano soundfont and CC0 license are packaged cleanly',
+    () async {
+      final sf2 = await rootBundle.load('assets/soundfonts/UprightPianoKW.sf2');
+      expect(sf2.lengthInBytes, greaterThan(1024 * 1024));
+      final header = String.fromCharCodes(sf2.buffer.asUint8List(0, 12));
+      expect(header.substring(0, 4), 'RIFF');
+      expect(header.substring(8, 12), 'sfbk');
 
-    final license = await rootBundle.loadString(
-      'assets/soundfonts/UprightPianoKW-LICENSE.txt',
-    );
-    expect(license, contains('Creative Commons CC0'));
-    expect(
-      () => rootBundle.load('assets/soundfonts/TimGM.sf2'),
-      throwsFlutterError,
-    );
-  });
+      final license = await rootBundle.loadString(
+        'assets/soundfonts/UprightPianoKW-LICENSE.txt',
+      );
+      expect(license, contains('Creative Commons CC0'));
+      expect(
+        () => rootBundle.load('assets/soundfonts/TimGM.sf2'),
+        throwsFlutterError,
+      );
+    },
+  );
 
   test('soundfont retries initialization after a channel failure', () async {
     const channel = MethodChannel('notelearn/audio/methods');

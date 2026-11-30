@@ -71,6 +71,7 @@ firebase_options.dart
 sentry.properties
 fastlane/
 /app_store/
+/website/
 /APP_STORE_RELEASE.md
 /APP_STORE_LOCALIZATIONS.md
 
@@ -107,3 +108,5 @@ COPILOT.md
 /AUDIT_*.md
 /DESIGN_IMPROVEMENT_PLAN.md
 /ARCHITECTURE.md
+/design/
+*.figcraft

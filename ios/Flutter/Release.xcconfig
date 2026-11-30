@@ -1,3 +1,6 @@
 #include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"
 #include "Generated.xcconfig"
+PRODUCT_BUNDLE_IDENTIFIER = com.example.notelearn
+// Xcode 27.2's lipo -verify_arch rejects multi-arch arguments under Flutter 3.38.x.
+ARCHS[sdk=iphonesimulator*] = $(NATIVE_ARCH_ACTUAL)
 #include? "Signing.xcconfig"

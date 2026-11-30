@@ -1,424 +1,231 @@
-part of '../../main.dart';
+import 'dart:math';
 
-class _StudioKeyboardPanel extends StatefulWidget {
-  const _StudioKeyboardPanel({
+import 'package:flutter/material.dart';
+
+import '../../l10n/generated/app_strings.dart';
+import '../app_preferences.dart';
+import '../midi_bridge.dart';
+import '../music_theory.dart';
+import 'app_theme.dart';
+
+export 'practice_choice_decks.dart';
+
+const _blackPitchClasses = {1, 3, 6, 8, 10};
+
+(List<int> whites, List<(int midi, int whitesBefore)> blacks)
+_partitionPianoKeys(int firstMidi, int lastMidi) {
+  final whites = <int>[];
+  final blacks = <(int, int)>[];
+  for (var midi = firstMidi; midi <= lastMidi; midi++) {
+    if (_blackPitchClasses.contains(midi % 12)) {
+      blacks.add((midi, whites.length));
+    } else {
+      whites.add(midi);
+    }
+  }
+  return (whites, blacks);
+}
+
+class StudioKeyboardPanel extends StatelessWidget {
+  const StudioKeyboardPanel({
+    super.key,
     required this.lastMidiNote,
-    required this.keyboardProfile,
+    this.highlightedMidiColors = const {},
     required this.keyLabelMode,
-    required this.onKeyLabelModeChanged,
+    required this.activeOctaveMask,
+    required this.availableOctaveMask,
+    required this.onSelectedOctaveMaskChanged,
     required this.highlightColor,
     required this.height,
     required this.onKeyTap,
-    required this.currentNote,
+    required this.fit88,
+    required this.onFit88Changed,
     required this.settings,
     required this.strings,
-    required this.selectedSource,
   });
 
   final MidiNoteEvent? lastMidiNote;
-  final KeyboardProfile keyboardProfile;
+  final Map<int, Color> highlightedMidiColors;
   final PianoKeyLabelMode keyLabelMode;
-  final ValueChanged<PianoKeyLabelMode> onKeyLabelModeChanged;
+  final int activeOctaveMask;
+  final int availableOctaveMask;
+  final ValueChanged<int> onSelectedOctaveMaskChanged;
   final Color highlightColor;
   final double height;
   final ValueChanged<int>? onKeyTap;
-  final QuizNote? currentNote;
+  final bool fit88;
+  final ValueChanged<bool> onFit88Changed;
   final QuizSettings settings;
   final AppStrings strings;
-  final MidiSourceInfo? selectedSource;
 
-  @override
-  State<_StudioKeyboardPanel> createState() => _StudioKeyboardPanelState();
-}
-
-class _StudioKeyboardPanelState extends State<_StudioKeyboardPanel> {
-  static const _blackPitchClasses = {1, 3, 6, 8, 10};
-  int _startOctave = 4;
-  int _octaveCount = 2;
-  int? _focusMidi;
-  bool _fitAll = false;
-
-  int get _firstMidi =>
-      _fitAll || _startOctave == 0 ? 21 : (_startOctave + 1) * 12;
-  int get _lastMidi => _fitAll
-      ? 108
-      : min(
-          108,
-          _startOctave == 0
-              ? (_octaveCount + 1) * 12
-              : _firstMidi + _octaveCount * 12,
-        );
-
-  @override
-  void initState() {
-    super.initState();
-    _focusMidi = widget.selectedSource == null
-        ? widget.currentNote?.pitch.midiNumber
-        : widget.lastMidiNote?.midiNote ?? widget.currentNote?.pitch.midiNumber;
-    final midi = _focusMidi;
-    if (midi != null) {
-      _startOctave = ((midi ~/ 12) - 1).clamp(0, 7);
+  (int, int) get _visibleOctaveBounds {
+    var minOctave = 4;
+    var maxOctave = 4;
+    var found = false;
+    for (var octave = 0; octave < 8; octave++) {
+      if ((activeOctaveMask & (1 << octave)) != 0) {
+        if (!found) {
+          minOctave = octave;
+          found = true;
+        }
+        maxOctave = octave;
+      }
     }
+    return (minOctave, maxOctave);
   }
 
-  @override
-  void didUpdateWidget(covariant _StudioKeyboardPanel oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.currentNote != widget.currentNote) {
-      _focusMidi = widget.currentNote?.pitch.midiNumber;
-      _revealFocusedNote();
-    }
-    // The monitor follows the actual played octave, even in any-octave mode.
-    if (widget.selectedSource != null &&
-        oldWidget.lastMidiNote != widget.lastMidiNote &&
-        widget.lastMidiNote != null) {
-      _focusMidi = widget.lastMidiNote!.midiNote;
-      _revealFocusedNote();
-    }
-  }
-
-  void _revealFocusedNote() {
-    // Keep the previous zoomed viewport while the whole instrument is fitted.
-    if (_fitAll) return;
-    final midi = _focusMidi;
-    if (midi != null && (midi < _firstMidi || midi > _lastMidi)) {
-      _startOctave = ((midi ~/ 12) - 1).clamp(0, 7);
-    }
-  }
-
-  void _selectOctave(int octave) {
-    setState(() {
-      _fitAll = false;
-      _startOctave = octave.clamp(0, 7);
-      _focusMidi = null;
-    });
-  }
-
-  bool _isAvailable(int midi) {
-    final profile = widget.keyboardProfile;
-    return !profile.hasCalibratedRange ||
-        (midi >= profile.minMidiNote! && midi <= profile.maxMidiNote!);
-  }
-
-  bool _shouldShowKeyLabel({
+  String? _labelForKey({
     required int midi,
+    required Pitch pitch,
     required bool isBlack,
     required double whiteWidth,
     required double blackWidth,
   }) {
-    final allowedByMode = switch (widget.keyLabelMode) {
-      PianoKeyLabelMode.all => true,
-      PianoKeyLabelMode.cOnly => !isBlack && midi % 12 == 0,
-      PianoKeyLabelMode.none => false,
-    };
-    if (!allowedByMode) return false;
-    if (!_fitAll) return true;
-    return isBlack
-        ? blackWidth >= 24
-        : (whiteWidth >= 16 && (midi % 12 == 0 || midi == 21));
+    if (keyLabelMode == PianoKeyLabelMode.none) return null;
+    final isAnchor = !isBlack && (midi % 12 == 0 || (fit88 && midi == 21));
+    if (keyLabelMode == PianoKeyLabelMode.cOnly) {
+      if (!isAnchor || whiteWidth < 14) return null;
+      return pitch.displayName(settings.notation);
+    }
+    if (isBlack) {
+      if (blackWidth < 22) return null;
+      return settings.notation.labelForLetter(
+        pitch.letter,
+        accidental: pitch.accidental,
+      );
+    }
+    if (isAnchor) {
+      return whiteWidth >= 14 ? pitch.displayName(settings.notation) : null;
+    }
+    if (whiteWidth < 22) return null;
+    return settings.notation.labelForLetter(
+      pitch.letter,
+      accidental: pitch.accidental,
+    );
   }
 
-  static int _octaveKeyCount(int octave) =>
-      octave == 0 ? 3 : (octave == 7 ? 13 : 12);
+  Widget _piano(double width, double height) {
+    final (minOctave, maxOctave) = _visibleOctaveBounds;
+    final first = fit88 ? 21 : firstMidiOfPianoOctave(minOctave);
+    final last = fit88 ? 108 : lastMidiOfPianoOctave(maxOctave);
+    final (whites, blacks) = _partitionPianoKeys(first, last);
+    final whiteWidth = width / whites.length;
+    final blackWidth = whiteWidth * 0.61;
+    final playedMidi = lastMidiNote?.midiNote;
 
-  Pitch _pitchForKey(int midi) =>
-      pitchFromMidiNumberInKey(midi, widget.settings.keySignature)!;
+    Widget buildKey(int midi, {required bool black}) {
+      final pitch = pitchFromMidiNumberInKey(midi, settings.keySignature)!;
+      final label = _labelForKey(
+        midi: midi,
+        pitch: pitch,
+        isBlack: black,
+        whiteWidth: whiteWidth,
+        blackWidth: blackWidth,
+      );
+      final inActiveOctave = pianoOctavesContain(activeOctaveMask, midi);
+      final perKeyColor = highlightedMidiColors[midi];
+      final isHighlighted = settings.exerciseMode.isChordMode
+          ? perKeyColor != null
+          : playedMidi == midi;
+      return _StudioPianoKey(
+        key: ValueKey('piano-key-$midi'),
+        pitch: pitch,
+        notation: settings.notation,
+        labelText: label,
+        isBlack: black,
+        isMiddleC: midi == 60,
+        highlighted: isHighlighted,
+        available: inActiveOctave,
+        highlightColor: perKeyColor ?? highlightColor,
+        onTap: onKeyTap != null ? () => onKeyTap!(midi) : null,
+      );
+    }
+
+    return SizedBox(
+      width: width,
+      height: height,
+      child: ClipRRect(
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(7)),
+        child: ColoredBox(
+          color: AppPalette.keybed,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final midi in whites)
+                    Expanded(child: buildKey(midi, black: false)),
+                ],
+              ),
+              for (final (midi, whitesBefore) in blacks)
+                Positioned(
+                  left: whitesBefore * whiteWidth - blackWidth / 2,
+                  top: 0,
+                  width: blackWidth,
+                  height: height * 0.62,
+                  child: buildKey(midi, black: true),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final (minOctave, maxOctave) = _visibleOctaveBounds;
+    final spanOctaves = (maxOctave - minOctave + 1).clamp(1, 8);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final spacing = ((widget.height - 192) / 60).clamp(0.0, 1.0);
-        final horizontalPadding = constraints.maxWidth < 550 ? 16.0 : 28.0;
-        final keyboardWidth = max(
-          0.0,
-          constraints.maxWidth - horizontalPadding * 2,
-        );
-        final octaveCount = keyboardWidth < 410
-            ? 1
-            : keyboardWidth < 920
-            ? 2
-            : 3;
-        if (octaveCount != _octaveCount) {
-          _octaveCount = octaveCount;
-          _revealFocusedNote();
-        }
-        final firstMidi = _firstMidi;
-        final lastMidi = _lastMidi;
-        final keys = [
-          for (var midi = firstMidi; midi <= lastMidi; midi++) midi,
-        ];
-        final whiteKeys = keys
-            .where((midi) => !_blackPitchClasses.contains(midi % 12))
-            .toList();
-        final blackKeys = keys.where(
-          (midi) => _blackPitchClasses.contains(midi % 12),
-        );
-        final canPlay =
-            widget.selectedSource == null && widget.onKeyTap != null;
-        final strings = widget.strings;
-        final rangeLabel =
-            '${pitchFromMidiNumber(firstMidi)!.displayName(NotationSystem.english)}'
-            '–${pitchFromMidiNumber(lastMidi)!.displayName(NotationSystem.english)}';
-
+        final padding = constraints.maxWidth < 550 ? 16.0 : 28.0;
         return Container(
           key: const ValueKey('studio-keyboard'),
-          height: widget.height,
-          padding: EdgeInsets.fromLTRB(
-            horizontalPadding,
-            6 + spacing * 4,
-            horizontalPadding,
-            6 + spacing * 2,
-          ),
+          height: height,
+          padding: EdgeInsets.fromLTRB(padding, 8, padding, 6),
           decoration: BoxDecoration(
             color: AppPalette.surface,
             border: Border(top: BorderSide(color: AppPalette.border)),
           ),
           child: Column(
             children: [
-              SizedBox(
-                height: 30 + spacing * 4,
-                child: Row(
-                  children: [
-                    Icon(Icons.piano_outlined, size: 18, color: AppPalette.ink),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        widget.selectedSource?.name ?? strings.onScreenKeyboard,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: AppPalette.ink,
-                        ),
-                      ),
-                    ),
-                    if (keyboardWidth >= 660) ...[
-                      const SizedBox(width: 8),
-                      _StudioKeyLabelSelector(
-                        mode: widget.keyLabelMode,
-                        strings: strings,
-                        onChanged: widget.onKeyLabelModeChanged,
-                      ),
-                    ],
-                    const SizedBox(width: 8),
-                    Tooltip(
-                      message: _fitAll
-                          ? strings.restoreKeyboardZoom
-                          : strings.fitAllKeys,
-                      child: Semantics(
-                        button: true,
-                        toggled: _fitAll,
-                        label: strings.allKeys,
-                        child: TextButton(
-                          key: const ValueKey('keyboard-fit'),
-                          onPressed: () => setState(() => _fitAll = !_fitAll),
-                          style: TextButton.styleFrom(
-                            backgroundColor: _fitAll
-                                ? AppPalette.accentSoft
-                                : null,
-                            foregroundColor: _fitAll
-                                ? AppPalette.accentStrong
-                                : AppPalette.muted,
-                            minimumSize: const Size(32, 28),
-                            padding: EdgeInsets.symmetric(
-                              horizontal: keyboardWidth < 400 ? 7 : 10,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                _fitAll
-                                    ? Icons.zoom_in_rounded
-                                    : Icons.fit_screen_rounded,
-                                size: 16,
-                              ),
-                              if (keyboardWidth >= 400) ...[
-                                const SizedBox(width: 5),
-                                Text(
-                                  strings.fit88,
-                                  style: const TextStyle(fontSize: 11),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    IconButton(
-                      key: const ValueKey('octave-previous'),
-                      tooltip: strings.previousOctave,
-                      onPressed: _fitAll || _startOctave == 0
-                          ? null
-                          : () => _selectOctave(_startOctave - 1),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints.tightFor(
-                        width: 30,
-                        height: 32,
-                      ),
-                      icon: const Icon(Icons.chevron_left_rounded, size: 20),
-                    ),
-                    SizedBox(
-                      width: 63,
-                      child: Text(
-                        rangeLabel,
-                        key: const ValueKey('keyboard-visible-range'),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 11, color: AppPalette.muted),
-                      ),
-                    ),
-                    IconButton(
-                      key: const ValueKey('octave-next'),
-                      tooltip: strings.nextOctave,
-                      onPressed: _fitAll || _startOctave == 7
-                          ? null
-                          : () => _selectOctave(_startOctave + 1),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints.tightFor(
-                        width: 30,
-                        height: 32,
-                      ),
-                      icon: const Icon(Icons.chevron_right_rounded, size: 20),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 4 + spacing * 3),
               Expanded(
                 child: LayoutBuilder(
-                  builder: (context, keyboardConstraints) {
-                    final whiteWidth =
-                        keyboardConstraints.maxWidth / whiteKeys.length;
-                    final blackWidth = whiteWidth * 0.61;
-                    return ClipRRect(
-                      borderRadius: const BorderRadius.vertical(
-                        bottom: Radius.circular(7),
-                      ),
-                      child: ColoredBox(
-                        color: AppPalette.keybed,
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                for (final midi in whiteKeys)
-                                  Expanded(
-                                    child: _StudioPianoKey(
-                                      key: ValueKey('piano-key-$midi'),
-                                      pitch: _pitchForKey(midi),
-                                      notation: widget.settings.notation,
-                                      isBlack: false,
-                                      isMiddleC: midi == 60,
-                                      showLabel: _shouldShowKeyLabel(
-                                        midi: midi,
-                                        isBlack: false,
-                                        whiteWidth: whiteWidth,
-                                        blackWidth: blackWidth,
-                                      ),
-                                      highlighted:
-                                          widget.lastMidiNote?.midiNote == midi,
-                                      available: _isAvailable(midi),
-                                      highlightColor: widget.highlightColor,
-                                      onTap: canPlay
-                                          ? () => widget.onKeyTap!(midi)
-                                          : null,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                            for (final midi in blackKeys)
-                              Positioned(
-                                left:
-                                    whiteKeys
-                                            .where((white) => white < midi)
-                                            .length *
-                                        whiteWidth -
-                                    blackWidth / 2,
-                                top: 0,
-                                width: blackWidth,
-                                height: keyboardConstraints.maxHeight * 0.62,
-                                child: _StudioPianoKey(
-                                  key: ValueKey('piano-key-$midi'),
-                                  pitch: _pitchForKey(midi),
-                                  notation: widget.settings.notation,
-                                  isBlack: true,
-                                  isMiddleC: false,
-                                  showLabel: _shouldShowKeyLabel(
-                                    midi: midi,
-                                    isBlack: true,
-                                    whiteWidth: whiteWidth,
-                                    blackWidth: blackWidth,
-                                  ),
-                                  highlighted:
-                                      widget.lastMidiNote?.midiNote == midi,
-                                  available: _isAvailable(midi),
-                                  highlightColor: widget.highlightColor,
-                                  onTap: canPlay
-                                      ? () => widget.onKeyTap!(midi)
-                                      : null,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    );
+                  builder: (context, keys) {
+                    final width = fit88
+                        ? keys.maxWidth
+                        : min(
+                            keys.maxWidth,
+                            keys.maxHeight * (1.85 + spanOctaves * 1.15),
+                          );
+                    return Center(child: _piano(width, keys.maxHeight));
                   },
                 ),
               ),
-              SizedBox(height: 5 + spacing * 2),
+              const SizedBox(height: 7),
               SizedBox(
-                height: 24 + spacing * 4,
+                height: 32,
                 child: Row(
                   children: [
-                    for (var octave = 0; octave <= 7; octave++) ...[
+                    for (var octave = 0; octave < 8; octave++) ...[
                       if (octave > 0) const SizedBox(width: 2),
-                      Expanded(
-                        flex: _octaveKeyCount(octave),
-                        child: _StudioOctaveMinimapTab(
-                          key: ValueKey('octave-$octave'),
-                          octave: octave,
-                          label: octave == 0 ? 'A0' : 'C$octave',
-                          tooltip: strings.showOctave(octave),
-                          selected: !_fitAll && octave == _startOctave,
-                          visible:
-                              _fitAll ||
-                              (octave >= _startOctave &&
-                                  octave < _startOctave + _octaveCount),
-                          keyboardProfile: widget.keyboardProfile,
-                          playedMidiNote: widget.lastMidiNote?.midiNote,
-                          onTap: () => _selectOctave(octave),
-                        ),
-                      ),
+                      Expanded(child: _octaveToggle(octave)),
                     ],
+                    const SizedBox(width: 8),
+                    _toggle(
+                      key: const ValueKey('keyboard-fit'),
+                      caption: strings.fit88,
+                      label: strings.allKeys,
+                      tooltip: fit88
+                          ? strings.restoreKeyboardZoom
+                          : strings.fitAllKeys,
+                      selected: fit88,
+                      dimmed: false,
+                      onTap: () => onFit88Changed(!fit88),
+                    ),
                   ],
                 ),
-              ),
-              SizedBox(height: 2 + spacing * 2),
-              Row(
-                children: [
-                  Text(
-                    strings.fullKeyboardRange,
-                    style: TextStyle(fontSize: 10, color: AppPalette.muted),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      widget.selectedSource == null
-                          ? strings.mouseOrTouch
-                          : widget.lastMidiNote?.pitch == null
-                          ? strings.midiInputFallback
-                          : 'MIDI · ${_pitchForKey(widget.lastMidiNote!.midiNote).displayName(widget.settings.notation)}',
-                      textAlign: TextAlign.end,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 10, color: AppPalette.muted),
-                    ),
-                  ),
-                ],
               ),
             ],
           ),
@@ -426,250 +233,278 @@ class _StudioKeyboardPanelState extends State<_StudioKeyboardPanel> {
       },
     );
   }
-}
 
-class _StudioKeyLabelSelector extends StatelessWidget {
-  const _StudioKeyLabelSelector({
-    required this.mode,
-    required this.strings,
-    required this.onChanged,
-  });
+  Widget _octaveToggle(int octave) {
+    final bit = 1 << octave;
+    final reachable = (availableOctaveMask & bit) != 0;
+    final selected = (activeOctaveMask & bit) != 0;
+    final nextMask = (activeOctaveMask ^ bit) & availableOctaveMask;
+    final start = octave == 0 ? 'A0' : 'C$octave';
+    final end = octave == 7 ? 'C8' : 'B$octave';
+    final range = '$start–$end';
+    return _toggle(
+      key: ValueKey('octave-$octave'),
+      caption: start,
+      label: '${strings.exerciseOctaves}, $range',
+      tooltip: range,
+      selected: selected,
+      dimmed: !reachable,
+      onTap: !reachable || nextMask == 0
+          ? null
+          : () => onSelectedOctaveMaskChanged(nextMask),
+    );
+  }
 
-  final PianoKeyLabelMode mode;
-  final AppStrings strings;
-  final ValueChanged<PianoKeyLabelMode> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
-        color: AppPalette.background,
-        borderRadius: BorderRadius.circular(7),
-        border: Border.all(color: AppPalette.border),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final item in PianoKeyLabelMode.values)
-            Semantics(
-              button: true,
-              selected: mode == item,
-              child: Material(
-                color: mode == item ? AppPalette.accentSoft : Colors.transparent,
-                borderRadius: BorderRadius.circular(5),
-                child: InkWell(
-                  key: ValueKey('key-labels-${item.name}'),
-                  borderRadius: BorderRadius.circular(5),
-                  onTap: () => onChanged(item),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
+  Widget _toggle({
+    required Key key,
+    required String caption,
+    required String label,
+    required String tooltip,
+    required bool selected,
+    required bool dimmed,
+    required VoidCallback? onTap,
+  }) {
+    return Semantics(
+      key: key,
+      button: true,
+      toggled: selected,
+      enabled: onTap != null,
+      label: label,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Opacity(
+        opacity: dimmed ? 0.34 : 1.0,
+        child: Tooltip(
+          message: tooltip,
+          child: Material(
+            color: selected
+                ? AppPalette.accentSoft.withValues(alpha: 0.55)
+                : Colors.transparent,
+            child: InkWell(
+              onTap: onTap,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(
+                      color: selected
+                          ? AppPalette.accentStrong
+                          : AppPalette.border,
+                      width: selected ? 2 : 1,
                     ),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Center(
                     child: Text(
-                      strings.keyLabelModeLabel(item),
+                      caption,
+                      maxLines: 1,
                       style: TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: mode == item
+                        fontSize: 11,
+                        fontWeight: selected
                             ? FontWeight.w600
                             : FontWeight.w400,
-                        color: mode == item
-                            ? AppPalette.accentStrong
-                            : AppPalette.muted,
+                        color: selected ? AppPalette.ink : AppPalette.muted,
                       ),
                     ),
                   ),
                 ),
               ),
             ),
-        ],
+          ),
+        ),
       ),
     );
   }
 }
 
-class _StudioOctaveMinimapTab extends StatelessWidget {
-  const _StudioOctaveMinimapTab({
+class MobileKeyboardPanel extends StatelessWidget {
+  const MobileKeyboardPanel({
     super.key,
-    required this.octave,
-    required this.label,
-    required this.tooltip,
-    required this.selected,
-    required this.visible,
-    required this.keyboardProfile,
-    required this.playedMidiNote,
-    required this.onTap,
+    required this.collapsed,
+    required this.midiConnected,
+    required this.lastMidiNote,
+    this.highlightedMidiColors = const {},
+    required this.keyLabelMode,
+    required this.highlightColor,
+    required this.height,
+    required this.onKeyTap,
+    required this.settings,
+    this.disabled = false,
   });
 
-  final int octave;
-  final String label;
-  final String tooltip;
-  final bool selected;
-  final bool visible;
-  final KeyboardProfile keyboardProfile;
-  final int? playedMidiNote;
-  final VoidCallback onTap;
+  final bool collapsed;
+  final bool midiConnected;
+  final MidiNoteEvent? lastMidiNote;
+  final Map<int, Color> highlightedMidiColors;
+  final PianoKeyLabelMode keyLabelMode;
+  final Color highlightColor;
+  final double height;
+  final ValueChanged<int>? onKeyTap;
+  final QuizSettings settings;
+  final bool disabled;
+
+  (int, int) get _midiRange => (60, 71);
+
+  Map<int, Color> _resolvedChordHighlights(int first, int last) {
+    if (!midiConnected || highlightedMidiColors.isEmpty) {
+      return highlightedMidiColors;
+    }
+    final lowestHeld = highlightedMidiColors.keys.reduce(min);
+    final shift = first + midiPitchClass(lowestHeld) - lowestHeld;
+    final mapped = <int, Color>{};
+    for (final entry in highlightedMidiColors.entries) {
+      var target = entry.key + shift;
+      while (target > last && target - 12 >= first) {
+        target -= 12;
+      }
+      while (target < first && target + 12 <= last) {
+        target += 12;
+      }
+      if (target >= first && target <= last) {
+        mapped[target] = entry.value;
+      }
+    }
+    return mapped;
+  }
+
+  String? _labelForKey({
+    required int midi,
+    required Pitch pitch,
+    required bool isBlack,
+    required double whiteWidth,
+    required double blackWidth,
+  }) {
+    if (keyLabelMode == PianoKeyLabelMode.none) return null;
+    final isC = !isBlack && midi % 12 == 0;
+    if (keyLabelMode == PianoKeyLabelMode.cOnly) {
+      if (!isC || whiteWidth < 16) return null;
+      return settings.notation.labelForLetter(
+        pitch.letter,
+        accidental: pitch.accidental,
+      );
+    }
+    if (isBlack) {
+      if (blackWidth < 20) return null;
+      return settings.notation.labelForLetter(
+        pitch.letter,
+        accidental: pitch.accidental,
+      );
+    }
+    if (whiteWidth < 18) return null;
+    return settings.notation.labelForLetter(
+      pitch.letter,
+      accidental: pitch.accidental,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final firstMidi = octave == 0 ? 21 : (octave + 1) * 12;
-    final lastMidi = octave == 0 ? 23 : (octave == 7 ? 108 : firstMidi + 11);
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: tooltip,
-      child: Tooltip(
-        message: tooltip,
-        child: Material(
-          color: visible ? AppPalette.accentSoft : AppPalette.background,
-          borderRadius: BorderRadius.circular(4),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(4),
-                border: Border.all(
-                  color: visible ? AppPalette.accentStrong : AppPalette.border,
-                  width: selected ? 1.5 : 1.0,
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.topCenter,
+      child: collapsed
+          ? const SizedBox.shrink()
+          : Opacity(
+              opacity: disabled ? 0.42 : 1.0,
+              child: Padding(
+                key: const ValueKey('mobile-keyboard'),
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+                child: Container(
+                  height: height,
+                  padding: const EdgeInsets.all(7),
+                  decoration: BoxDecoration(
+                    color: AppPalette.keybed,
+                    borderRadius: BorderRadius.circular(22),
+                  ),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final (first, last) = _midiRange;
+                      final (whites, blacks) = _partitionPianoKeys(first, last);
+                      final width = constraints.maxWidth;
+                      final keysHeight = constraints.maxHeight;
+                      final whiteWidth = width / whites.length;
+                      final blackWidth = whiteWidth * 0.61;
+                      final playedMidi = lastMidiNote?.midiNote;
+                      final isChordMode = settings.exerciseMode.isChordMode;
+                      final chordColors = isChordMode
+                          ? _resolvedChordHighlights(first, last)
+                          : const <int, Color>{};
+
+                      Widget buildKey(int midi, {required bool black}) {
+                        final pitch = pitchFromMidiNumberInKey(
+                          midi,
+                          settings.keySignature,
+                        )!;
+                        final label = _labelForKey(
+                          midi: midi,
+                          pitch: pitch,
+                          isBlack: black,
+                          whiteWidth: whiteWidth,
+                          blackWidth: blackWidth,
+                        );
+                        final perKeyColor = chordColors[midi];
+                        final isHighlighted =
+                            !disabled &&
+                            (isChordMode
+                                ? perKeyColor != null
+                                : (playedMidi != null &&
+                                      midiPitchClass(playedMidi) == midi % 12));
+                        return _StudioPianoKey(
+                          key: ValueKey('piano-key-$midi'),
+                          pitch: pitch,
+                          notation: settings.notation,
+                          labelText: label,
+                          isBlack: black,
+                          isMiddleC: isChordMode && midi == 60,
+                          highlighted: isHighlighted,
+                          available: true,
+                          highlightColor: perKeyColor ?? highlightColor,
+                          triggerOnTouchDown: true,
+                          largeLabels: true,
+                          onTap: !disabled && onKeyTap != null
+                              ? () => onKeyTap!(midi)
+                              : null,
+                        );
+                      }
+
+                      return ClipRRect(
+                        borderRadius: BorderRadius.circular(15),
+                        child: ColoredBox(
+                          color: AppPalette.keybed,
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  for (final midi in whites)
+                                    Expanded(
+                                      child: buildKey(midi, black: false),
+                                    ),
+                                ],
+                              ),
+                              for (final (midi, whitesBefore) in blacks)
+                                Positioned(
+                                  left:
+                                      whitesBefore * whiteWidth -
+                                      blackWidth / 2,
+                                  top: 0,
+                                  width: blackWidth,
+                                  height: keysHeight * 0.59,
+                                  child: buildKey(midi, black: true),
+                                ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  CustomPaint(
-                    painter: _MinimapOctavePainter(
-                      firstMidi: firstMidi,
-                      lastMidi: lastMidi,
-                      visible: visible,
-                      keyboardProfile: keyboardProfile,
-                      playedMidiNote: playedMidiNote,
-                      whiteColor: AppPalette.whiteKey,
-                      blackColor: AppPalette.blackKey,
-                      accentColor: AppPalette.accentStrong,
-                    ),
-                  ),
-                  Align(
-                    alignment: Alignment.bottomLeft,
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 3, bottom: 1),
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.clip,
-                        style: TextStyle(
-                          fontSize: 8.5,
-                          fontWeight: selected
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                          color: visible
-                              ? AppPalette.whiteKeyInk
-                              : AppPalette.muted,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
             ),
-          ),
-        ),
-      ),
     );
-  }
-}
-
-class _MinimapOctavePainter extends CustomPainter {
-  const _MinimapOctavePainter({
-    required this.firstMidi,
-    required this.lastMidi,
-    required this.visible,
-    required this.keyboardProfile,
-    required this.playedMidiNote,
-    required this.whiteColor,
-    required this.blackColor,
-    required this.accentColor,
-  });
-
-  final int firstMidi;
-  final int lastMidi;
-  final bool visible;
-  final KeyboardProfile keyboardProfile;
-  final int? playedMidiNote;
-  final Color whiteColor;
-  final Color blackColor;
-  final Color accentColor;
-
-  static const _blackClasses = {1, 3, 6, 8, 10};
-
-  bool _inRange(int midi) =>
-      !keyboardProfile.hasCalibratedRange ||
-      (midi >= keyboardProfile.minMidiNote! &&
-          midi <= keyboardProfile.maxMidiNote!);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
-    final whites = [
-      for (var m = firstMidi; m <= lastMidi; m++)
-        if (!_blackClasses.contains(m % 12)) m,
-    ];
-    if (whites.isEmpty) return;
-    final whiteWidth = size.width / whites.length;
-
-    for (var i = 0; i < whites.length; i++) {
-      final midi = whites[i];
-      final active = playedMidiNote == midi;
-      final available = _inRange(midi);
-      final alpha = active ? 0.95 : (visible ? 0.85 : 0.42) * (available ? 1 : 0.35);
-      canvas.drawRect(
-        Rect.fromLTWH(
-          i * whiteWidth + 0.4,
-          0,
-          max(0.5, whiteWidth - 0.8),
-          size.height,
-        ),
-        Paint()
-          ..color = (active ? accentColor : whiteColor).withValues(
-            alpha: alpha,
-          ),
-      );
-    }
-
-    final blackWidth = whiteWidth * 0.62;
-    final blackHeight = size.height * 0.56;
-    for (var m = firstMidi; m <= lastMidi; m++) {
-      if (!_blackClasses.contains(m % 12)) continue;
-      final before = whites.where((w) => w < m).length;
-      final active = playedMidiNote == m;
-      final available = _inRange(m);
-      final alpha = active ? 0.95 : (visible ? 0.9 : 0.55) * (available ? 1 : 0.35);
-      canvas.drawRect(
-        Rect.fromLTWH(
-          before * whiteWidth - blackWidth / 2,
-          0,
-          blackWidth,
-          blackHeight,
-        ),
-        Paint()
-          ..color = (active ? accentColor : blackColor).withValues(
-            alpha: alpha,
-          ),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _MinimapOctavePainter oldDelegate) {
-    return firstMidi != oldDelegate.firstMidi ||
-        lastMidi != oldDelegate.lastMidi ||
-        visible != oldDelegate.visible ||
-        keyboardProfile != oldDelegate.keyboardProfile ||
-        playedMidiNote != oldDelegate.playedMidiNote ||
-        whiteColor != oldDelegate.whiteColor ||
-        blackColor != oldDelegate.blackColor ||
-        accentColor != oldDelegate.accentColor;
   }
 }
 
@@ -678,24 +513,28 @@ class _StudioPianoKey extends StatefulWidget {
     super.key,
     required this.pitch,
     required this.notation,
+    required this.labelText,
     required this.isBlack,
     required this.isMiddleC,
     required this.highlighted,
     required this.available,
     required this.highlightColor,
     required this.onTap,
-    this.showLabel = true,
+    this.triggerOnTouchDown = false,
+    this.largeLabels = false,
   });
 
   final Pitch pitch;
   final NotationSystem notation;
+  final String? labelText;
   final bool isBlack;
   final bool isMiddleC;
   final bool highlighted;
   final bool available;
   final Color highlightColor;
   final VoidCallback? onTap;
-  final bool showLabel;
+  final bool triggerOnTouchDown;
+  final bool largeLabels;
 
   @override
   State<_StudioPianoKey> createState() => _StudioPianoKeyState();
@@ -719,10 +558,7 @@ class _StudioPianoKeyState extends State<_StudioPianoKey> {
               ? Colors.white
               : const Color(0xFF18231B))
         : (isBlack ? AppPalette.blackKeyInk : AppPalette.whiteKeyInk);
-    final label = widget.notation.labelForLetter(
-      widget.pitch.letter,
-      accidental: widget.pitch.accidental,
-    );
+    final label = widget.labelText;
 
     return Semantics(
       label: widget.pitch.displayName(widget.notation),
@@ -739,17 +575,22 @@ class _StudioPianoKeyState extends State<_StudioPianoKey> {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           excludeFromSemantics: true,
-          onTap: widget.onTap,
+          onTap: widget.triggerOnTouchDown ? null : widget.onTap,
           onTapDown: widget.onTap == null
               ? null
-              : (_) => setState(() => _pressed = true),
+              : (_) {
+                  setState(() => _pressed = true);
+                  if (widget.triggerOnTouchDown) {
+                    widget.onTap?.call();
+                  }
+                },
           onTapUp: widget.onTap == null
               ? null
               : (_) => setState(() => _pressed = false),
           onTapCancel: () => setState(() => _pressed = false),
           child: AnimatedOpacity(
             duration: const Duration(milliseconds: 100),
-            opacity: widget.available || widget.highlighted ? 1 : 0.3,
+            opacity: widget.available || widget.highlighted ? 1 : 0.35,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 90),
               margin: isBlack
@@ -778,7 +619,7 @@ class _StudioPianoKeyState extends State<_StudioPianoKey> {
                   color: isBlack ? const Color(0xFF151716) : Colors.transparent,
                 ),
               ),
-              child: !widget.showLabel && !widget.isMiddleC
+              child: label == null && !widget.isMiddleC
                   ? null
                   : ExcludeSemantics(
                       child: Column(
@@ -794,30 +635,24 @@ class _StudioPianoKeyState extends State<_StudioPianoKey> {
                                 shape: BoxShape.circle,
                               ),
                             ),
-                            if (widget.showLabel) const SizedBox(height: 3),
+                            if (label != null) const SizedBox(height: 3),
                           ],
-                          if (widget.showLabel) ...[
+                          if (label != null)
                             FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
                                 label,
                                 style: TextStyle(
-                                  fontSize: isBlack ? 10 : 11,
+                                  fontSize: widget.largeLabels
+                                      ? (isBlack ? 11.5 : 13.5)
+                                      : (isBlack ? 10 : 11),
+                                  fontWeight: widget.largeLabels
+                                      ? FontWeight.w500
+                                      : FontWeight.w400,
                                   color: ink,
                                 ),
                               ),
                             ),
-                            if (!isBlack) ...[
-                              const SizedBox(height: 1.5),
-                              Text(
-                                '${widget.pitch.octave}',
-                                style: TextStyle(
-                                  fontSize: 9,
-                                  color: ink.withValues(alpha: 0.72),
-                                ),
-                              ),
-                            ],
-                          ],
                         ],
                       ),
                     ),
